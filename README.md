@@ -247,7 +247,7 @@ Accounts, groups and Rafiq need a Supabase project; the free plan is enough for 
 | App | `./gradlew :app:testDebugUnitTest` | Records, texts, synchronisation between several people, encryption, backups, reminders, all four languages |
 | Server functions | `node --test server/functions/*/index.test.mjs` | Limits, refusals, no secrets in answers |
 
-The app is tested on the computer against the same Rust code that runs on the phone: 417 tests of the app in version 1.1.0.
+The app is tested on the computer against the same Rust code that runs on the phone: 418 tests of the app in version 1.1.0.
 
 ## Known limits
 

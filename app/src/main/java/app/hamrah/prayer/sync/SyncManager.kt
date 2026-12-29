@@ -52,8 +52,9 @@ import kotlinx.serialization.SerializationException
 
 enum class SyncOutcome { DONE, FILES_PENDING, OFFLINE, REFUSED, FAILED, SIGNED_OUT, NEEDS_CODE, WAITS_FOR_GUARDIAN }
 
-/** After [SWITCHED] the app has to start anew to show the profile of the other account. [RESTORED]: records of before came back. */
-enum class SignInResult { DONE, RESTORED, FAILED, OFFLINE, NO_BROWSER, SWITCHED }
+/** After [SWITCHED] the app has to start anew to show the profile of the other account. [RESTORED]: records of before came back.
+ * [NO_DRIVE]: signed in, but the key could not be put into the Drive of the owner. */
+enum class SignInResult { DONE, RESTORED, NO_DRIVE, FAILED, OFFLINE, NO_BROWSER, SWITCHED }
 
 /** What came of something that was asked of the server at once. */
 enum class CloudAnswer { DONE, OFFLINE, REFUSED }
@@ -138,7 +139,8 @@ class SyncManager(
     /** [answer] is the address the browser came back with. */
     suspend fun finishSignIn(answer: Uri): SignInResult {
         val code = answer.getQueryParameter("code") ?: return SignInResult.FAILED
-        return finish { supabase.finishSignIn(code) }
+        val result = finish { supabase.finishSignIn(code) }
+        return if (result == SignInResult.DONE && recoveryCode != null && !state.value.inDrive) SignInResult.NO_DRIVE else result
     }
 
     suspend fun sendCode(email: String): SignInResult? = try {

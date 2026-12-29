@@ -2272,6 +2272,7 @@
     <string name="sign_in_browser">Google aap ke browser mein khulta hai aur phir yahin wapas aata hai. App aap ka password kabhi nahi dekhti.</string>
     <string name="sign_in_drive">Google ke safhe par Drive mein app ke apne folder ki ijazat dein. Wahan sirf aap ke record ki chabi jati hai, taake naye phone par code na likhna pare. App aap ki doosri files nahi dekh sakti.</string>
     <string name="recovery_in_drive">Aap ki chabi aap ki apni Google Drive mein hai, aik chhupe folder mein jise sirf yeh app kholti hai. Naye phone par isi Google account se sign in karte hi record wapas aa jata hai. Neeche ka code doosra rasta hai.</string>
+    <string name="drive_failed">Aap sign in hain, magar chabi Google Drive mein nahi rakhi ja saki. Dobara koshish karein aur Google ke safhe par folder ki ijazat dein, ya code likh lein.</string>
     <string name="drive_keep">Chabi meri Google Drive mein rakhein</string>
     <string name="drive_look">Meri Google Drive mein dobara dekhein</string>
     <string name="records_back">Khush aamdeed. Aap ka record wapas aa gaya hai.</string>

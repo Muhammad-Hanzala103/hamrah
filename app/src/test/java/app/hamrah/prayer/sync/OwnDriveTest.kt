@@ -5,6 +5,10 @@ package app.hamrah.prayer.sync
 
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -16,20 +20,23 @@ class OwnDriveTest {
     private val calls = mutableListOf<OwnDrive.Call>()
     private var breaksAt: String? = null
     private var next = 1
+    private var onlyFolders = false
 
     private val drive = OwnDrive { call ->
         calls += call
         if (call.method == breaksAt) throw IOException("gone")
         assertEquals("ya29.token", call.token)
         when (call.method) {
-            "GET" -> if ("alt=media" in call.url) files.getValue(call.url.substringAfter("files/").substringBefore('?')).second + "\n" else {
+            "GET" -> {
                 assertTrue("only the hidden folder is looked at", "spaces=appDataFolder" in call.url)
-                files.entries.reversed().joinToString(",", """{"files":[""", "]}") { """{"id":"${it.key}","name":"${it.value.first}"}""" }
+                files.entries.reversed().joinToString(",", """{"files":[""", "]}") { """{"id":"${it.key}","name":"${it.value.first}","appProperties":{"key":"${it.value.second}"}}""" }
             }
             "POST" -> {
-                val (about, content) = checkNotNull(call.body).split("--hamrah-7c1e0a").drop(1).map { it.substringAfter("\r\n\r\n").trim() }
-                assertTrue("\"appDataFolder\"" in about)
-                files["f${next++}"] = about.substringAfter("\"name\":\"").substringBefore('"') to content
+                val body = Json.parseToJsonElement(checkNotNull(call.body)).jsonObject
+                assertTrue("no content, because the storage may be full", "upload" !in call.url)
+                assertEquals("appDataFolder", body.getValue("parents").jsonArray.single().jsonPrimitive.content)
+                if (onlyFolders && "folder" !in body.getValue("mimeType").jsonPrimitive.content) throw CloudDeniedException("full")
+                files["f${next++}"] = body.getValue("name").jsonPrimitive.content to body.getValue("appProperties").jsonObject.getValue("key").jsonPrimitive.content
                 "{}"
             }
             "DELETE" -> "".also { files.remove(call.url.substringAfter("files/")) }
@@ -53,6 +60,13 @@ class OwnDriveTest {
         calls.clear()
         drive.keep("ya29.token", "amina", "NEW")
         assertTrue(calls.all { it.method == "GET" })
+    }
+
+    @Test
+    fun `the key also finds a place when Google refuses files`() = runTest {
+        onlyFolders = true
+        drive.keep("ya29.token", "amina", "AAAA-BBBB")
+        assertEquals(listOf("AAAA-BBBB"), drive.find("ya29.token", "amina"))
     }
 
     @Test

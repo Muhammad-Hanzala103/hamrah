@@ -2288,6 +2288,7 @@
     <string name="sign_in_browser">Google opens in your browser and comes back here. The app never sees your password.</string>
     <string name="sign_in_drive">On Google’s page, please allow the app’s own folder in your Drive. Only the key to your records goes there, so that a new phone needs no code. The app cannot see your other files.</string>
     <string name="recovery_in_drive">Your key is in your own Google Drive, in a hidden folder that only this app opens. On a new phone, signing in with the same Google account brings your records back. The code below is a second way.</string>
+    <string name="drive_failed">You are signed in, but the key could not be put into your Google Drive. Try again and allow the folder on Google’s page, or write down the code.</string>
     <string name="drive_keep">Keep the key in my Google Drive</string>
     <string name="drive_look">Look in my Google Drive again</string>
     <string name="records_back">Welcome back. Your records are here again.</string>

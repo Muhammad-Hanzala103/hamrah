@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 internal fun signInMessage(result: SignInResult?): Int? = when (result) {
     null, SignInResult.DONE, SignInResult.SWITCHED -> null
     SignInResult.RESTORED -> R.string.records_back
+    SignInResult.NO_DRIVE -> R.string.drive_failed
     SignInResult.FAILED -> R.string.sign_in_failed
     SignInResult.OFFLINE -> R.string.sync_offline
     SignInResult.NO_BROWSER -> R.string.no_browser

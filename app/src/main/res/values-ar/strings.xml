@@ -2311,6 +2311,7 @@
     <string name="sign_in_browser">يفتح Google في المتصفح ثم يعود إلى هنا. لا يرى التطبيق كلمة مرورك أبدًا.</string>
     <string name="sign_in_drive">اسمح في صفحة Google بمجلد التطبيق الخاص في Drive. لا يوضع فيه إلا مفتاح سجلاتك، فلا يحتاج الهاتف الجديد إلى رمز. ولا يرى التطبيق ملفاتك الأخرى.</string>
     <string name="recovery_in_drive">مفتاحك في Google Drive الخاص بك، في مجلد مخفي لا يفتحه إلا هذا التطبيق. على هاتف جديد يكفي الدخول بحساب Google نفسه لتعود سجلاتك. والرمز أدناه طريق ثانٍ.</string>
+    <string name="drive_failed">تم الدخول، لكن تعذّر حفظ المفتاح في Google Drive. حاول مرة أخرى واسمح بالمجلد في صفحة Google، أو اكتب الرمز.</string>
     <string name="drive_keep">حفظ المفتاح في Google Drive</string>
     <string name="drive_look">البحث في Google Drive مرة أخرى</string>
     <string name="records_back">مرحبًا بعودتك. عادت سجلاتك إلى هنا.</string>
