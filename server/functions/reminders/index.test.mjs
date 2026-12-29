@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // node --test server/functions/reminders/index.test.mjs   (no network, no email, invented addresses)
 import test from 'node:test';
 import assert from 'node:assert/strict';

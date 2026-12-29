@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // The optional private reminder by email. Needs no library and no build, and is tested with plain Node.
 //
 // STATE: not in use. There is no free sender with a verified domain yet, so the app shows "Setup incomplete"

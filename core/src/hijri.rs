@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // Copyright (C) 2026 Muhammad Hanzala and the contributors of Hamrah
 
 //! The calendar of Umm al-Qura for the years 1300 to 1600. The moon that is sighted decides, so

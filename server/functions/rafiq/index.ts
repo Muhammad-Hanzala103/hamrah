@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 //
 // Rafiq's way to a language model. Runs as a Supabase Edge Function; needs no library and no build.
 // Written without type annotations, so that the same file can be tested with plain Node.

@@ -2066,7 +2066,7 @@
     <string name="kalimas_short">Kalme</string>
     <string name="credits_title">Credits aur copyright</string>
     <string name="credits_own">Yeh app</string>
-    <string name="credits_own_note">Azaad software, GNU General Public License, version 3 ya naya. Har koi isay istemal kar sakta, dekh sakta, badal sakta aur aage de sakta hai, bashart yeh ke woh aglay ke liye bhi azaad rahe. Is ke sath koi zamanat nahi.</string>
+    <string name="credits_own_note">Source code parhne ke liye khula hai, magar Hamrah open source nahi. Aap sarkari app ko apne liye, muft istemal kar sakte hain; baqi tamam huqooq mehfooz hain. Is ke sath koi zamanat nahi.</string>
     <string name="credits_note">Un sab ka shukriya jin ka kaam is app mein hai. Woh unhi ki milkiyat rehta hai. Chhoone se maakhaz khulta hai.</string>
     <string name="credits_open_note">Source ka naam lena ijazat nahi hota. Jo kuch kisi service se aata hai woh usi service ki sharait ke tehat hai aur is app ka hissa nahi.</string>
     <string name="right_free">Azad license</string>

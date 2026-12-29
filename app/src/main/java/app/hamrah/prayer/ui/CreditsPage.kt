@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // Copyright (C) 2026 Muhammad Hanzala and the contributors of Hamrah
 
 package app.hamrah.prayer.ui
@@ -62,7 +62,7 @@ fun CreditsPage() {
     PageColumn {
         InfoCard(R.string.credits_own, R.drawable.art_logo) {
             Text(ltr("© 2026 Muhammad Hanzala and the contributors of Hamrah"), style = MaterialTheme.typography.titleMedium)
-            Text(ltr("GPL-3.0-or-later"), style = MaterialTheme.typography.labelLarge)
+            Text(ltr("Hamrah License · All rights reserved"), style = MaterialTheme.typography.labelLarge)
             Text(stringResource(R.string.credits_own_note))
         }
         Text(stringResource(R.string.credits_note), style = MaterialTheme.typography.bodySmall)

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // Copyright (C) 2026 Muhammad Hanzala and the contributors of Hamrah
 
 //! Everything in Hamrah that can be right or wrong without a phone: the times of prayer, the

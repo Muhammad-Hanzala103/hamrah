@@ -7,7 +7,7 @@
 ![Platform](https://img.shields.io/badge/Android-8.0%2B-0b5d44)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7f52ff)
 ![Rust](https://img.shields.io/badge/Rust-core-b7410e)
-![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-blue)
 ![Version](https://img.shields.io/badge/version-1.0.0%20in%20progress-orange)
 
 *Hamrah* (ہمراہ) means "along with you".
@@ -263,14 +263,15 @@ Said openly, so that nobody has to find out alone:
 ## Roadmap
 
 - [ ] First release 1.0.0 as a signed APK
-- [ ] F-Droid
 - [ ] Sign-in by mail
 - [ ] Tafsir and hadith in more languages, as soon as there are texts that may be used
 - [ ] More interface languages
 
 ## Contributing
 
-Help is welcome, above all with translations, prayer methods of single countries, and reports from phones we do not have.
+Reports and ideas are welcome, above all bugs, translations, prayer methods of single countries, and reports from phones we do not have.
+Please note that Hamrah is not open-source: any contribution offered for inclusion is accepted under the [Hamrah License](LICENSE), with its
+copyright assigned to Muhammad Hanzala, who remains the sole rights holder.
 
 1. Open an issue first if it is more than a small fix.
 2. Keep to the style of the code: small, plain, and with a comment only where the reason is not obvious.
@@ -284,8 +285,9 @@ Please report a security problem privately through *Security → Report a vulner
 
 Made by **Muhammad Hanzala**. Copyright © 2026 Muhammad Hanzala and the contributors of Hamrah.
 
-The code is free software under the [GNU General Public License, version 3 or later](LICENSE). You may use, study, change and pass it on;
-what you pass on stays under the same license. It comes without any warranty.
+The source is published to be read and studied under the [Hamrah License](LICENSE). Hamrah is **not** open-source: you may download and use
+the official app for yourself, free of charge, but all other rights are reserved — you may not copy, change, redistribute or build your own
+app from this code. See the [LICENSE](LICENSE) for the exact terms. It comes without any warranty.
 
 Texts, fonts and sounds belong to others and keep their own terms:
 

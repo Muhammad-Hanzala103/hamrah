@@ -2082,7 +2082,7 @@
     <string name="kalimas_short">Kalimas</string>
     <string name="credits_title">Credits and copyright</string>
     <string name="credits_own">This app</string>
-    <string name="credits_own_note">Free software under the GNU General Public License, version 3 or later. Everybody may use, study, change and pass it on, as long as it stays free for the next one, too. It comes without any warranty.</string>
+    <string name="credits_own_note">The source is open to read, but Hamrah is not open-source. You may use the official app for yourself, free of charge; all other rights are reserved. It comes without any warranty.</string>
     <string name="credits_note">With thanks to everybody whose work is in this app. It stays their property. A tap opens the source.</string>
     <string name="credits_open_note">Naming a source is not a permission. What is loaded from a service comes under the terms of that service and is not part of this app.</string>
     <string name="right_free">Free license</string>

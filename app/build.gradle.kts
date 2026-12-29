@@ -179,6 +179,8 @@ androidComponents.onVariants { it.sources.jniLibs?.addGeneratedSourceDirectory(b
 
 dependencies {
     implementation(libs.androidx.biometric)
+    // biometric alone brings 1.2.5, whose activity ends the app when a page asks for a permission or opens a file.
+    implementation(libs.androidx.fragment)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)

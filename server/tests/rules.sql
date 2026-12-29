@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-3.0-or-later
+-- SPDX-License-Identifier: LicenseRef-Hamrah
 --
 -- Tries the rules of schema.sql with four invented people, in the SQL editor of the project or with psql.
 -- It always ends with an error on purpose: that undoes everything it did. The message says what was found.

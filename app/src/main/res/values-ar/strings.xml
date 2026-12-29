@@ -1940,7 +1940,7 @@
     <string name="kalimas_short">الكلمات</string>
     <string name="credits_title">الشكر وحقوق النشر</string>
     <string name="credits_own">هذا التطبيق</string>
-    <string name="credits_own_note">برنامج حر برخصة غنو العمومية العامة، الإصدار 3 أو أحدث. لكل أحد أن يستعمله ويدرسه ويغيره وينشره ما دام يبقى حرًا لمن بعده. يأتي بلا أي ضمان.</string>
+    <string name="credits_own_note">الشفرة المصدرية متاحة للاطّلاع، لكنّ همراه ليس مفتوح المصدر. يمكنك استعمال التطبيق الرسمي لنفسك مجانًا؛ وجميع الحقوق الأخرى محفوظة. يأتي بلا أي ضمان.</string>
     <string name="credits_note">شكرًا لكل من له عمل في هذا التطبيق، ويبقى ملكًا له. اللمس يفتح المصدر.</string>
     <string name="credits_open_note">ذكر المصدر ليس إذنًا. ما يُحمَّل من خدمة يخضع لشروطها وليس جزءًا من هذا التطبيق.</string>
     <string name="right_free">ترخيص حر</string>

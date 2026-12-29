@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-3.0-or-later
+-- SPDX-License-Identifier: LicenseRef-Hamrah
 --
 -- The whole server of Hamrah: tables, rules and functions. Run it once in the SQL editor of a new Supabase project; it can
 -- be run again after a change, because it only creates what is missing and replaces the functions.

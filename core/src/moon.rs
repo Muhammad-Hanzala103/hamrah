@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: LicenseRef-Hamrah
 // Copyright (C) 2026 Muhammad Hanzala and the contributors of Hamrah
 
 //! Position of the moon from the largest terms of Meeus, Astronomical Algorithms, chapter 47.
