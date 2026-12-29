@@ -1,0 +1,3 @@
+* -text
+*.sql linguist-detectable
+app/src/main/assets/** linguist-vendored

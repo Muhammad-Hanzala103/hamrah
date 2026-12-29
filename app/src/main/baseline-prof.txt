@@ -1,0 +1,11 @@
+# Translated to machine code when the app is installed, not while the first pages are being drawn.
+HSPLapp/hamrah/prayer/**->**(**)**
+Lapp/hamrah/prayer/**;
+HSPLandroidx/compose/**->**(**)**
+Landroidx/compose/**;
+HSPLandroidx/activity/**->**(**)**
+HSPLandroidx/lifecycle/**->**(**)**
+HSPLandroidx/collection/**->**(**)**
+HSPLandroidx/datastore/**->**(**)**
+HSPLkotlin/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**

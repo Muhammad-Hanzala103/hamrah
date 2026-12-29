@@ -1,0 +1,54 @@
+# Built again at any time
+build/
+target/
+.gradle/
+.kotlin/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.so
+*.dll
+*.dylib
+node_modules/
+.idea/
+*.iml
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# This computer and this server; see hamrah.example.properties and signing.example.properties
+local.properties
+hamrah.properties
+signing.properties
+.env
+.env.*
+!.env.example
+supabase/.temp/
+.supabase/
+
+# Keys and certificates never belong here
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+google-services.json
+client_secret*.json
+service-account*.json
+
+# Records, copies and exports
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+*.dump
+*.hamrah
+*.log
+hs_err_pid*.log

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stand for the owner and the partner; the app shows the figure of the person instead. -->
+<resources>
+    <item name="art_me" type="drawable">@drawable/art_person</item>
+    <item name="art_partner" type="drawable">@drawable/art_person</item>
+</resources>

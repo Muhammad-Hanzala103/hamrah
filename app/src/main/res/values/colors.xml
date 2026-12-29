@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the logo while the app starts, in both themes. -->
+    <color name="start_background">#FF072018</color>
+</resources>

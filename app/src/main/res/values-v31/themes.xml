@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Hamrah" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/start_background</item>
+        <item name="android:windowSplashScreenBackground">@color/start_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launcher_art</item>
+    </style>
+</resources>

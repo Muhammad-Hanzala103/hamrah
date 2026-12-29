@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Rafiq: a drop of honey. Drawn for this app; rafiq.xml in res/drawable holds the same paths. -->
+  <defs>
+    <linearGradient id="b" x1="28" y1="16" x2="70" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE9A8"/><stop offset=".45" stop-color="#F2B83B"/><stop offset="1" stop-color="#C67C12"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#b)" d="M48 14C52 24 80 38 80 60C80 76 66 87 48 87C30 87 16 76 16 60C16 38 44 24 48 14Z"/>
+  <path fill="#66FFFFFF" fill-opacity=".45" d="M31 44C25 49 22 56 23 63C28 60 33 52 37 42C35 41 33 42 31 44Z"/>
+  <path fill="#2A1D00" d="M37 56C39.8 56 41.6 58.4 41.6 61.4C41.6 64.4 39.8 66.8 37 66.8C34.2 66.8 32.4 64.4 32.4 61.4C32.4 58.4 34.2 56 37 56Z"/>
+  <path fill="#2A1D00" d="M59 56C61.8 56 63.6 58.4 63.6 61.4C63.6 64.4 61.8 66.8 59 66.8C56.2 66.8 54.4 64.4 54.4 61.4C54.4 58.4 56.2 56 59 56Z"/>
+  <path fill="#FFFFFF" d="M38.6 57.8A1.7 1.7 0 1 1 38.6 61.2A1.7 1.7 0 1 1 38.6 57.8Z"/>
+  <path fill="#FFFFFF" d="M60.6 57.8A1.7 1.7 0 1 1 60.6 61.2A1.7 1.7 0 1 1 60.6 57.8Z"/>
+  <path fill="none" stroke="#2A1D00" stroke-width="2.6" stroke-linecap="round" d="M42 70.5C45 74.6 51 74.6 54 70.5"/>
+  <path fill="#E5703A" fill-opacity=".5" d="M28.5 67.5A3.6 2.6 0 1 1 28.5 72.7A3.6 2.6 0 1 1 28.5 67.5Z"/>
+  <path fill="#E5703A" fill-opacity=".5" d="M67.5 67.5A3.6 2.6 0 1 1 67.5 72.7A3.6 2.6 0 1 1 67.5 67.5Z"/>
+</svg>
