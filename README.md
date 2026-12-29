@@ -14,8 +14,9 @@
 
 </div>
 
-> **State:** version 1.0.0 is being finished. There is no download yet. The first signed APK will be published under
-> [Releases](../../releases); until then the app can be built from the source as described in [Building](#building).
+### [⬇ Download Hamrah.apk](../../releases/latest/download/Hamrah.apk)
+
+> Android 8.0 or newer. Install the latest signed release, or build it yourself as in [Building](#building).
 
 ## Contents
 
@@ -262,7 +263,7 @@ Said openly, so that nobody has to find out alone:
 
 ## Roadmap
 
-- [ ] First release 1.0.0 as a signed APK
+- [x] First release 1.0.0 as a signed APK
 - [ ] Sign-in by mail
 - [ ] Tafsir and hadith in more languages, as soon as there are texts that may be used
 - [ ] More interface languages
