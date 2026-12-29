@@ -8,6 +8,7 @@ import android.os.SystemClock
 import androidx.core.content.edit
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -21,6 +22,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
+import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -33,6 +35,7 @@ import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +64,8 @@ internal fun bundledUri(context: Context, resource: Int): Uri = "android.resourc
 class AzanService : Service() {
     private var player: MediaPlayer? = null
     private var startedAt = 0L
+    private var afterwards: NotificationCompat.Builder? = null
+    private var leaving: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -71,6 +76,8 @@ class AzanService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        leaving?.cancel()
+        endedByItself = false
         _playing.value = true
         val (date, prayer) = slot
         val settings = runBlocking { container.settings.settings.first() }
@@ -79,16 +86,23 @@ class AzanService : Service() {
         val stop = PendingIntent.getService(
             this, 2, Intent(this, AzanService::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = PrayerNotifications.build(this, date, prayer, window.end, alerts = null)
-            .addAction(0, getString(R.string.stop_azan), stop)
-            .setDeleteIntent(stop)
-            .build()
+        val notification = with(FullScreen) {
+            PrayerNotifications.build(this@AzanService, date, prayer, window.end, alerts = null)
+                .likeACall(this@AzanService, date, prayer, settings.alerts.fullScreen)
+                .addAction(0, getString(R.string.stop_azan), stop)
+                .setDeleteIntent(stop)
+                .build()
+        }
+        // What stays when the Azan is over is an ordinary, silent one.
+        afterwards = PrayerNotifications.build(this, date, prayer, window.end, alerts = null)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         } else {
             0
         }
-        ServiceCompat.startForeground(this, PrayerNotifications.ID, notification, type)
+        // The one of the prayer before would only stand beside it.
+        getSystemService(NotificationManager::class.java).cancel(PrayerNotifications.ID)
+        ServiceCompat.startForeground(this, PrayerNotifications.AZAN_ID, notification, type)
         val voice = intent.getStringExtra(VOICE)?.let(AzanVoice::valueOf) ?: settings.alerts.azan
         raiseVolume(settings.azanPlan.minVolume)
         play(voice)
@@ -138,9 +152,11 @@ class AzanService : Service() {
     /** A recitation, a text that is read or music rests while the Azan is heard, and goes on afterwards. The Azan itself stops for nothing. */
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attributes).setOnAudioFocusChangeListener {}.build()
 
+    private fun askFocus() = getSystemService(AudioManager::class.java).requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+
     private fun play(voice: AzanVoice) {
         player?.release()
-        getSystemService(AudioManager::class.java).requestAudioFocus(focus)
+        val focused = askFocus()
         player = MediaPlayer().apply {
             setAudioAttributes(attributes)
             setWakeMode(this@AzanService, PowerManager.PARTIAL_WAKE_LOCK)
@@ -154,6 +170,8 @@ class AzanService : Service() {
             }
             setOnErrorListener { _, _, _ -> finish(); true }
             setOnPreparedListener {
+                // In the first instant Android may not yet count the service as running and refuses.
+                if (!focused) askFocus()
                 it.start()
                 startedAt = SystemClock.elapsedRealtime()
             }
@@ -167,19 +185,32 @@ class AzanService : Service() {
         }
     }
 
-    /** Leaves the notification in place so the prayer can still be recorded from it. */
+    /** Leaves a quiet notification so the prayer can still be recorded from it. */
     private fun finish() {
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-        stopSelf()
+        endedByItself = true
+        silence()
+        // A short Azan is over before anybody has read the window at the top, so that stays a little longer.
+        val seen = getSystemService(PowerManager::class.java).isInteractive
+        val left = if (seen) (STANDS - (SystemClock.elapsedRealtime() - startedAt)).coerceIn(0, STANDS) else 0
+        leaving = scope.launch(Dispatchers.Main) {
+            delay(left)
+            ServiceCompat.stopForeground(this@AzanService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            afterwards?.let { PrayerNotifications.post(this@AzanService, it) }
+            stopSelf()
+        }
     }
 
-    override fun onDestroy() {
+    private fun silence() {
         _playing.value = false
-        scope.cancel()
         player?.release()
         player = null
         getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
         lowerVolume()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        silence()
         super.onDestroy()
     }
 
@@ -193,10 +224,15 @@ class AzanService : Service() {
         }
 
         private const val VOICE = "voice"
+        private const val STANDS = 20_000L
         private val _playing = MutableStateFlow(false)
 
         /** Whether an Azan is heard just now, so that a page can offer to stop it. */
         val playing: StateFlow<Boolean> = _playing
+
+        /** False when somebody stopped it. */
+        var endedByItself = false
+            private set
 
         fun stop(context: Context) {
             context.stopService(Intent(context, AzanService::class.java))

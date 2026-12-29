@@ -130,8 +130,8 @@ object Glyphs {
         ).build()
 }
 
-private val GoldBrush = Brush.linearGradient(listOf(Color(0xFFF8E3A0), Color(0xFFE2B84F), Color(0xFFC08F2B)))
-private val OnGold = Color(0xFF2A1D00)
+internal val GoldBrush = Brush.linearGradient(listOf(Color(0xFFF8E3A0), Color(0xFFE2B84F), Color(0xFFC08F2B)))
+internal val OnGold = Color(0xFF2A1D00)
 
 /** Emerald light from above and a barely visible pattern of eight-pointed stars. */
 @Composable
@@ -274,7 +274,7 @@ internal object Pictures {
     }
 
     /** Away from the screen, before anybody asks for them. */
-    fun prepare(context: Context) = Page.entries.map { it.art }.plus(R.drawable.art_mosque).distinct().forEach { of(context, it) }
+    fun prepare(context: Context) = Page.entries.map { it.art }.plus(R.drawable.art_mosque_large).distinct().forEach { of(context, it) }
 
     fun forget() = known.clear()
 }

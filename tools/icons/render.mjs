@@ -9,13 +9,18 @@ import { models } from './models.mjs'
 
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 const SIZE = 320
+// The same mosque for the card on Home and for the page of the Azan, where it fills half the screen.
+const LARGE = { mosque_large: 'mosque' }
 const here = dirname(fileURLToPath(import.meta.url))
 const out = resolve(here, '../../app/src/main/res/drawable-nodpi')
 const work = resolve(process.argv[2] ?? '.')
-const wanted = process.argv[3]?.split(',') ?? Object.keys(models)
+const wanted = process.argv[3]?.split(',') ?? [...Object.keys(models), ...Object.keys(LARGE)]
 
 const scene = await readFile(join(here, 'scene.glsl'), 'utf8')
-const jobs = wanted.map((name) => ({ name, view: models[name].view, text: models[name].text, latin: models[name].latin, size: name === 'logo' ? 640 : SIZE, shader: scene.replace('/*MODEL*/', models[name].glsl) }))
+const jobs = wanted.map((name) => {
+  const model = models[LARGE[name] ?? name]
+  return { name, view: model.view, text: model.text, latin: model.latin, size: name === 'logo' ? 640 : LARGE[name] ? 800 : SIZE, shader: scene.replace('/*MODEL*/', model.glsl) }
+})
 
 const font = (await readFile(resolve(here, '../../app/src/main/res/font/quran.ttf'))).toString('base64')
 
@@ -106,7 +111,7 @@ const file = join(work, 'icons.html')
 await writeFile(file, page)
 const { stdout } = await promisify(execFile)(EDGE, [
   '--headless=new', '--no-first-run', '--disable-extensions', `--user-data-dir=${join(work, 'edge')}`,
-  '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--virtual-time-budget=100000', '--dump-dom', pathToFileURL(file).href,
+  '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--enable-unsafe-swiftshader', '--virtual-time-budget=100000', '--dump-dom', pathToFileURL(file).href,
 ], { maxBuffer: 1 << 28, timeout: 110_000 })
 const text = stdout.match(/<pre id="r">(.*?)<\/pre>/s)?.[1]
 if (!text) throw new Error('no result from Edge: ' + stdout.slice(0, 300))

@@ -55,3 +55,7 @@ A free project of Supabase pauses after a week without use and has 500 MB for th
 ```sh
 node --test server/functions/rafiq/index.test.mjs server/functions/reminders/index.test.mjs
 ```
+
+[`tests/rules.sql`](tests/rules.sql) tries the rules of the database with four invented people: what a stranger, a member, an admin, a child and
+somebody without an account may do. Paste it into the SQL editor after `schema.sql` and run it. It ends with an error on purpose, which undoes
+everything it did; the message has to read `RULES: 44 passed, failed: none`.

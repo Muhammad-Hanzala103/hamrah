@@ -225,6 +225,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     PrayerNotifications.showBefore(context, date, prayer, start, settings, quiet || quieted != null)
                 }
             }
+            ACTION_TRY -> intent.slot()?.let { (date, prayer) -> AzanService.start(context, date, prayer) }
             ACTION_JAMAAT -> intent.slot()?.let { (date, prayer) ->
                 if (!pauses.isQuiet(now)) announceJamaat(context, settings, date, prayer, quiet)
             }
@@ -319,6 +320,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_BEFORE = "app.hamrah.prayer.BEFORE_AZAN"
         const val ACTION_JAMAAT = "app.hamrah.prayer.JAMAAT"
         const val ACTION_PRAYER = "app.hamrah.prayer.PRAYER_TIME"
+        const val ACTION_TRY = "app.hamrah.prayer.TRY_AZAN"
         const val ACTION_PRAYED = "app.hamrah.prayer.PRAYED"
         const val ACTION_DAILY = "app.hamrah.prayer.DAILY"
         const val ACTION_WATER = "app.hamrah.prayer.WATER"
@@ -337,6 +339,9 @@ object PrayerNotifications {
     const val BED_ID = 7
     const val CHECKIN_ID = 8
     const val BEFORE_ID = 9
+
+    /** Of its own: Android fills the screen for a new notification only, not for a change to one that still stands from the last prayer. */
+    const val AZAN_ID = 10
     const val SMALL_CHANNEL = "small"
     private const val SILENT_CHANNEL = "prayer_silent"
     private const val VIBRATE_CHANNEL = "prayer_vibrate"

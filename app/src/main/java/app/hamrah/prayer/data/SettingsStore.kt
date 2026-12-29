@@ -155,6 +155,8 @@ data class Alerts(
     /** Null for the phone's own notification tone. */
     val tone: String? = null,
     val azan: AzanVoice = AzanVoice.FULL_MALE,
+    /** The Azan fills the screen when the phone lies there dark or locked. */
+    val fullScreen: Boolean = true,
 )
 
 /** The app brings a full one and a short one of five seconds by a man; a recording of the owner takes their place. Stored by name: never rename an entry. */

@@ -2117,6 +2117,17 @@
     <string name="hd_book_sahih">Ulama ne is poori kitab ko Sahih mana hai, is liye zariye mein har hadith ka alag darja darj nahi.</string>
     <string name="hd_verdict_note">Darje unhi ulama ke hain jin ke naam darj hain, jaisa ke zariye mein hai. Masle ke liye aalim e deen se poochein.</string>
     <string name="hd_sound_only">Sahih ya Hasan</string>
+    <string name="channel_azan">Azan</string>
+    <string name="fs_title">Azan call ki tarah</string>
+    <string name="fs_switch">Poori screen par aaye</string>
+    <string name="fs_note">Screen band ya lock ho to Azan poori screen par aati hai, aur slide kar ke band hoti hai. Phone istemal karte waqt upar se chhoti window aati hai.</string>
+    <string name="fs_try">6 second mein aazmayein</string>
+    <string name="fs_try_note">Button dabayein, phir screen band kar ke intezar karein.</string>
+    <string name="fs_slide">Azan rokne ke liye slide karein</string>
+    <string name="fs_let">Bajne dein</string>
+    <string name="fs_android">Phone Azan ko poori screen par nahi aane deta. Hamrah ke liye full screen notifications ki ijazat dein.</string>
+    <string name="fs_xiaomi">Yeh phone lock screen par Azan nahi aane deta. Dono ki ijazat dein: “Show on Lock screen” aur “Open new windows while running in the background”.</string>
+    <string name="fs_home">Azan abhi poori screen par nahi aa sakti. Yahan dekhein.</string>
     <string-array name="search_examples">
         <item>Witr</item>
         <item>Dua e Qunoot</item>

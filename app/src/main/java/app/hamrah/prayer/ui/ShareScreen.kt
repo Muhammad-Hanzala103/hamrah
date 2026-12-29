@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hamrah.prayer.R
 import app.hamrah.prayer.container
@@ -45,6 +44,8 @@ import app.hamrah.prayer.data.Section
 import app.hamrah.prayer.data.Settings
 import app.hamrah.prayer.data.Span
 import app.hamrah.prayer.data.TextLanguage
+import app.hamrah.prayer.data.quranPlaces
+import app.hamrah.prayer.share.Faces
 import app.hamrah.prayer.share.ShareCard
 import app.hamrah.prayer.share.ShareContent
 import app.hamrah.prayer.sync.prayers
@@ -124,7 +125,7 @@ fun ShareScreen(owner: Person, state: TrackerState, settings: Settings, target: 
             Text(stringResource(R.string.loading))
         } else {
             val preview by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, content) {
-                value = withContext(Dispatchers.Default) { ShareCard(content).toBitmap().asImageBitmap() }
+                value = withContext(Dispatchers.Default) { ShareCard(content, Faces.of(context)).toBitmap().asImageBitmap() }
             }
             preview?.let {
                 Image(
@@ -155,7 +156,7 @@ private fun fieldLabel(field: Field) = when (field) {
 
 @Composable
 private fun card(title: String, subtitle: String = "") = ShareContent(
-    title, subtitle, urduFace = ResourcesCompat.getFont(LocalContext.current, R.font.urdu), footer = stringResource(R.string.app_name), rtl = isRtl(), locale = LocalConfiguration.current.locales[0],
+    title, subtitle, footer = stringResource(R.string.app_name), rtl = isRtl(), locale = LocalConfiguration.current.locales[0],
 )
 
 @Composable
@@ -166,18 +167,21 @@ private fun ayahContent(ref: AyahRef): ShareContent? {
     val source = LocalContext.current.container.quranTexts.state.value.translation
     val language = textLanguage()
     return card(ayahLabel(ref.surah, ref.ayah), source?.let { it.localTitle() + " · " + ltr(it.holder) }.orEmpty())
-        .copy(arabic = found.withNumber, arabicFace = ResourcesCompat.getFont(LocalContext.current, R.font.quran), translation = found.meaning(language), translationRtl = found.language.isRtl && language != TextLanguage.ROMAN)
+        .copy(arabic = found.withNumber, verse = true, translation = found.meaning(language), translationRtl = found.language.isRtl && language != TextLanguage.ROMAN)
 }
 
 /** The Hadith of the day unless one was chosen; its number and book always stand with it. */
 @Composable
 private fun hadithContent(mark: HadithMark?, today: LocalDate): ShareContent? {
     val container = LocalContext.current.container
-    val hit by produceState<HadithHit?>(null, mark, today) {
-        value = mark?.let { container.hadiths.find(it) }
+    val hit by produceState<Pair<HadithHit, String>?>(null, mark, today) {
+        val found = mark?.let { container.hadiths.find(it) }
             ?: container.library.hadithOf(today).let { (book, text) -> HadithHit(HadithCollection.ENC, book, text) }
+        // Verses that the Hadith quotes come from the Quran text of the app.
+        value = found to container.library.arabicOf(found.hadith)
     }
-    val (collection, book, hadith) = hit ?: return null
+    val (found, arabic) = hit ?: return null
+    val (collection, book, hadith) = found
     val language = textLanguage()
     val roman = rememberUrduRoman()
     val texts = when {
@@ -187,7 +191,7 @@ private fun hadithContent(mark: HadithMark?, today: LocalDate): ShareContent? {
         else -> hadith.en
     }
     return card(stringResource(collectionLabel(collection)) + " " + ltr(hadith.n), bookName(collection, book))
-        .copy(arabic = hadith.ar, translation = texts, translationRtl = language.readsUrdu && roman == null && hadith.ur.isNotEmpty())
+        .copy(arabic = arabic, translation = texts, translationRtl = language.readsUrdu && roman == null && hadith.ur.isNotEmpty())
 }
 
 /** One dua or point of a chapter with its source. */
@@ -203,7 +207,7 @@ private fun topicContent(parts: List<String>): ShareContent? {
     }
     val (title, point, arabic) = found ?: return null
     return card(title, sourceOf(point).orEmpty()).copy(
-        arabic = arabic, arabicFace = ResourcesCompat.getFont(LocalContext.current, R.font.quran),
+        arabic = arabic, verse = quranPlaces(point.arabic.orEmpty()) != null,
         translation = point.text(language), translationRtl = language.isRtl,
     )
 }

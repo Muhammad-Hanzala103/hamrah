@@ -3,7 +3,6 @@
 
 package app.hamrah.prayer.share
 
-import app.hamrah.prayer.data.isUrdu
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -14,12 +13,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextDirectionHeuristics
-import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
@@ -40,12 +35,10 @@ data class ShareContent(
     val figure: String = "",
     val figureLabel: String = "",
     val arabic: String = "",
-    /** The letters for [arabic]; those of the phone lack some signs of pause. */
-    val arabicFace: Typeface? = null,
+    /** Whether [arabic] is from the Quran, which has letters and signs of its own. */
+    val verse: Boolean = false,
     val translation: String = "",
-    /** The letters of an Urdu [translation]. */
-    val urduFace: Typeface? = null,
-    /** Whether [translation] is Urdu. */
+    /** Whether [translation] runs from right to left. */
     val translationRtl: Boolean = true,
     val rows: List<Pair<String, String>> = emptyList(),
     val footer: String = "",
@@ -55,14 +48,14 @@ data class ShareContent(
 )
 
 /** Draws a card once, the same way for the preview, the picture and the PDF. */
-class ShareCard(private val content: ShareContent) {
+internal class ShareCard(private val content: ShareContent, private val faces: Faces) {
     private class Block(val gapBefore: Float, val height: Float, val draw: (Canvas, Float) -> Unit)
 
     private val blocks = buildList {
         add(ornament())
-        add(text(content.title, 54f, GOLD, bold = true, gap = 34f))
+        add(text(content.title, 54f, GOLD, Faces.Role.HEADING, gap = 34f))
         if (content.subtitle.isNotEmpty()) add(text(content.subtitle, 34f, SOFT, gap = 10f))
-        if (content.figure.isNotEmpty()) add(text(content.figure, 230f, IVORY, bold = true, gap = 24f))
+        if (content.figure.isNotEmpty()) add(text(content.figure, 230f, IVORY, Faces.Role.HEADING, gap = 24f))
         if (content.figureLabel.isNotEmpty()) add(text(content.figureLabel, 42f, IVORY, gap = 0f))
         // Long verses get smaller letters, so the card stays a card.
         val shrink = when (content.arabic.length + content.translation.length) {
@@ -72,15 +65,11 @@ class ShareCard(private val content: ShareContent) {
             else -> 0.38f
         }
         if (content.arabic.isNotEmpty()) {
-            add(text(content.arabic, 62f * shrink, IVORY, gap = 54f, locale = Locale.forLanguageTag("ar"), rtl = true, spacing = if (content.arabicFace == null) 1.35f else 1f, face = content.arabicFace))
+            // Sayings carry all their vowel signs, above and below the letters, and need more room between the lines.
+            add(text(content.arabic, (if (content.verse) 53f else 46f) * shrink, IVORY, gap = 54f, locale = Locale.forLanguageTag("ar"), rtl = true, verse = content.verse, tall = if (content.verse) null else 2.25f))
         }
         if (content.translation.isNotEmpty()) {
-            add(
-                // Its lines are close together by themselves.
-                if (content.urduFace != null && isUrdu(content.translation)) text(content.translation, 44f * shrink, IVORY, gap = 40f, locale = Locale.forLanguageTag("ur"), rtl = true, spacing = 1.5f, face = content.urduFace)
-                else if (content.translationRtl) text(content.translation, 40f * shrink, IVORY, gap = 40f, locale = Locale.forLanguageTag("ur"), rtl = true, spacing = 1.45f)
-                else text(content.translation, 40f * shrink, IVORY, gap = 40f, locale = Locale.ENGLISH, rtl = false, spacing = 1.25f),
-            )
+            add(text(content.translation, 40f * shrink, IVORY, gap = 40f, locale = if (content.translationRtl) Locale.forLanguageTag("ur") else Locale.ENGLISH, rtl = content.translationRtl))
         }
         content.rows.forEachIndexed { index, (label, value) -> add(row(label, value, if (index == 0) 50f else 0f)) }
         if (content.footer.isNotEmpty()) add(text(content.footer, 28f, SOFT, gap = 54f))
@@ -137,37 +126,22 @@ class ShareCard(private val content: ShareContent) {
     }
 
     private fun text(
-        text: String, size: Float, color: Int, bold: Boolean = false, gap: Float,
-        locale: Locale = content.locale, rtl: Boolean = content.rtl, spacing: Float = 1.12f, face: Typeface? = null,
+        text: String, size: Float, color: Int, role: Faces.Role = Faces.Role.PLAIN, gap: Float,
+        locale: Locale = content.locale, rtl: Boolean = content.rtl, verse: Boolean = false, tall: Float? = null,
     ): Block {
-        val layout = layout(text, size, color, bold, INNER, Layout.Alignment.ALIGN_CENTER, locale, rtl, spacing, face)
+        val layout = faces.layout(text, size, color, INNER, Layout.Alignment.ALIGN_CENTER, role, rtl, locale, verse, tall)
         return Block(gap, layout.height.toFloat()) { canvas, top -> canvas.withTranslation(MARGIN, top) { layout.draw(this) } }
     }
 
     private fun row(label: String, value: String, gap: Float): Block {
-        val start = layout(label, 38f, SOFT, false, INNER * 2 / 3, Layout.Alignment.ALIGN_NORMAL, content.locale, content.rtl, 1.1f)
-        val end = layout(value, 40f, IVORY, true, INNER / 3, Layout.Alignment.ALIGN_OPPOSITE, content.locale, content.rtl, 1.1f)
+        val start = faces.layout(label, 38f, SOFT, INNER * 2 / 3, Layout.Alignment.ALIGN_NORMAL, Faces.Role.PLAIN, content.rtl, content.locale)
+        val end = faces.layout(value, 40f, IVORY, INNER / 3, Layout.Alignment.ALIGN_OPPOSITE, Faces.Role.STRONG, content.rtl, content.locale)
         val tall = maxOf(start.height, end.height).toFloat()
         return Block(gap, tall + 26) { canvas, top ->
             canvas.withTranslation(if (content.rtl) MARGIN + INNER / 3 else MARGIN, top + 13) { start.draw(this) }
             canvas.withTranslation(if (content.rtl) MARGIN else MARGIN + INNER * 2 / 3, top + 13) { end.draw(this) }
             canvas.drawLine(MARGIN, top + tall + 25, MARGIN + INNER, top + tall + 25, Paint().apply { color = 0x33E2B84F })
         }
-    }
-
-    private fun layout(
-        text: String, size: Float, color: Int, bold: Boolean, width: Float, align: Layout.Alignment, locale: Locale, rtl: Boolean, spacing: Float,
-        face: Typeface? = null,
-    ): StaticLayout {
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = size
-            this.color = color
-            textLocale = locale
-            typeface = face ?: if (bold) Typeface.create(Typeface.SERIF, Typeface.BOLD) else Typeface.DEFAULT
-        }
-        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt()).setAlignment(align)
-            .setTextDirection(if (rtl) TextDirectionHeuristics.FIRSTSTRONG_RTL else TextDirectionHeuristics.FIRSTSTRONG_LTR)
-            .setLineSpacing(0f, spacing).setIncludePad(true).build()
     }
 
     fun toBitmap(): Bitmap = createBitmap(WIDTH, height).also { draw(Canvas(it)) }
@@ -189,7 +163,7 @@ class ShareCard(private val content: ShareContent) {
             val folder = File(context.cacheDir, "share")
             folder.deleteRecursively()
             folder.mkdirs()
-            val card = ShareCard(content)
+            val card = ShareCard(content, Faces.of(context))
             File(folder, if (asPdf) "hamrah.pdf" else "hamrah.png").also { file ->
                 file.outputStream().use { out ->
                     if (!asPdf) {

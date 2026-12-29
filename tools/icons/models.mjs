@@ -81,22 +81,15 @@ function reader(figure) {
 
 // Every 3D icon of the app as a signed distance function. view: yaw, pitch (radians), zoom.
 export const models = {
-  logo: { view: [-0.16, 0.10, 0.92], glsl: `
-    // H and N share their middle stem and stand inside a mihrab.
-    vec2 q = p.xy - vec2(0.0, 0.10);
-    float outer = arch2(q, 0.80, 0.62, 0.95);
-    float ring = max(outer, -arch2(q, 0.66, 0.62, 1.2));
-    vec2 r = vec2(ext(ring, p.z, 0.16, 0.05), GOLD);
-    r = U(r, vec2(box(p - vec3(0.0, -0.88, 0.0), vec3(0.92, 0.075, 0.2), 0.05), GOLD));
-    r = U(r, vec2(ext(outer + 0.07, p.z + 0.10, 0.05, 0.02), EMERALD));
-    vec2 g = p.xy - vec2(0.0, -0.22);
-    float hn = min(seg2(g, vec2(-0.42, -0.36), vec2(-0.42, 0.36), 0.075), seg2(g, vec2(0.0, -0.36), vec2(0.0, 0.36), 0.075));
-    hn = min(hn, seg2(g, vec2(0.42, -0.36), vec2(0.42, 0.36), 0.075));
-    hn = min(hn, seg2(g, vec2(-0.42, 0.0), vec2(0.0, 0.0), 0.065));
-    hn = min(hn, seg2(g, vec2(0.0, 0.36), vec2(0.42, -0.36), 0.07));
-    r = U(r, vec2(ext(hn, p.z - 0.06, 0.10, 0.045), PEARL));
-    vec2 c = p.xy - vec2(0.0, 0.55); c = rot(-0.7) * c;
-    r = U(r, vec2(ext(moon2(c, 0.075, 0.17, 0.145), p.z - 0.06, 0.07, 0.02), GOLD));
+  logo: { view: [-0.20, 0.16, 1.02], glsl: `
+    // Two squares woven into one star, each passing over and under the other, around a crescent.
+    float w = 0.085 * sin(4.0 * atan(p.y, p.x)) * smoothstep(0.1, 0.5, length(p.xy));
+    float a = length(vec2(sq2(p.xy, 0.63, 0.12), p.z - w)) - 0.082;
+    float b = length(vec2(sq2(rot(0.7854) * p.xy, 0.63, 0.12), p.z + w)) - 0.082;
+    vec2 r = U(vec2(a * 0.75, GOLD), vec2(b * 0.75, PEARL));
+    // The young moon as it stands in the evening sky, open upwards to the right, its weight in the middle.
+    vec2 c = rot(0.60) * p.xy - vec2(0.075, 0.0);
+    r = U(r, vec2(puff(moon2(c, 0.15, 0.36, 0.295), p.z, 0.07), GOLD));
     return r;` },
   mosque: { view: [-0.42, 0.22, 0.88], glsl: `
     // A wide prayer hall with a gate, three white domes and four tall minarets.
@@ -124,7 +117,8 @@ export const models = {
     r = U(r, vec2(min(cap(p, vec3(0, 0.46, -0.10), vec3(0, 0.66, -0.10), 0.013), min(sph(p - vec3(0, 0.545, -0.10), 0.040), sph(p - vec3(0, 0.615, -0.10), 0.026))), GOLD));
     r = U(r, vec2(min(cap(q, vec3(0.52, 0.18, -0.10), vec3(0.52, 0.29, -0.10), 0.012), sph(q - vec3(0.52, 0.27, -0.10), 0.026)), GOLD));
     vec3 k = vec3(q.x - 0.90, p.y, abs(p.z) - 0.46);
-    r = U(r, vec2(min(cone(k - vec3(0, -0.08, 0), 0.72, 0.075, 0.052), cone(k - vec3(0, 0.80, 0), 0.10, 0.062, 0.006)), PEARL));
+    // The shaft, the lantern above the upper balcony and the roof, each standing on the one below.
+    r = U(r, vec2(min(cone(k - vec3(0, -0.08, 0), 0.72, 0.075, 0.052), min(cyl(k - vec3(0, 0.67, 0), 0.07, 0.046, 0.006), cone(k - vec3(0, 0.81, 0), 0.10, 0.066, 0.006))), PEARL));
     r = U(r, vec2(min(cyl(k - vec3(0, 0.22, 0), 0.022, 0.095, 0.008), min(cyl(k - vec3(0, 0.62, 0), 0.022, 0.088, 0.008), sph(k - vec3(0, 0.92, 0), 0.026))), GOLD));
     return r;` },
   rug: { view: [-0.45, 0.85, 0.92], glsl: `

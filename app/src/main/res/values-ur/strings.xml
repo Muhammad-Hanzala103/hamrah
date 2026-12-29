@@ -2133,6 +2133,17 @@
     <string name="hd_book_sahih">علماء نے اس پوری کتاب کو صحیح مانا ہے، اس لیے ذریعے میں ہر حدیث کا الگ درجہ درج نہیں۔</string>
     <string name="hd_verdict_note">درجے انہی علماء کے ہیں جن کے نام درج ہیں، جیسا کہ ذریعے میں ہے۔ مسئلے کے لیے عالمِ دین سے پوچھیں۔</string>
     <string name="hd_sound_only">صحیح یا حسن</string>
+    <string name="channel_azan">اذان</string>
+    <string name="fs_title">اذان کال کی طرح</string>
+    <string name="fs_switch">پوری اسکرین پر آئے</string>
+    <string name="fs_note">اسکرین بند یا لاک ہو تو اذان پوری اسکرین پر آتی ہے، اور سلائیڈ کر کے بند ہوتی ہے۔ فون استعمال کرتے وقت اوپر سے چھوٹی کھڑکی آتی ہے۔</string>
+    <string name="fs_try">6 سیکنڈ میں آزمائیں</string>
+    <string name="fs_try_note">بٹن دبائیں، پھر اسکرین بند کر کے انتظار کریں۔</string>
+    <string name="fs_slide">اذان روکنے کے لیے سلائیڈ کریں</string>
+    <string name="fs_let">بجنے دیں</string>
+    <string name="fs_android">فون اذان کو پوری اسکرین پر نہیں آنے دیتا۔ Hamrah کے لیے full screen notifications کی اجازت دیں۔</string>
+    <string name="fs_xiaomi">یہ فون لاک اسکرین پر اذان نہیں آنے دیتا۔ دونوں کی اجازت دیں: “Show on Lock screen” اور “Open new windows while running in the background”۔</string>
+    <string name="fs_home">اذان ابھی پوری اسکرین پر نہیں آ سکتی۔ یہاں دیکھیں۔</string>
     <string-array name="search_examples">
         <item>وتر</item>
         <item>دعائے قنوت</item>

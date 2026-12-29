@@ -51,7 +51,7 @@ What sets it apart:
   Tehran, Jafari and others). The method usual in a country is taken by itself and can be changed.
 - **Asr by either rule**, a choice of rules for places where the night stays light, and correction in minutes for each prayer.
 - **Any town** by name, by the position of the phone, from a built-in list, or by coordinates.
-- **Azan** in full or short, a weekly schedule, a light or vibration instead, quiet hours, and notifications that show the next prayer.
+- **Azan** in full or short, a weekly schedule, a light or vibration instead, quiet hours, and notifications that show the next prayer. With the screen off or locked it fills the whole screen like a call, with a slider to stop it.
 - **Record** of each prayer: on time, late, in congregation, qaza; history, statistics and nafl prayers.
 - **Qaza plan**: work out what is owed from years before the app, set a pace for each day, and see when it will be done.
 - **Mosque**: times of the congregation, distance and a reminder to leave.
@@ -117,7 +117,7 @@ backups to a file or folder of your choice, and a check of the app by itself.
 |---|---|
 | Internet | Translations, recitation, weather, groups |
 | Approximate location | Prayer times and Qibla; a town can be typed instead. An exact position is never asked for |
-| Notifications, exact alarms, start after boot, vibration, wake lock, foreground service | Azan and reminders at the right minute, recitation with the screen off |
+| Notifications, exact alarms, start after boot, vibration, wake lock, foreground service, full screen notifications | Azan and reminders at the right minute, recitation with the screen off |
 | Microphone | Recording a recitation, speaking a search |
 | Physical activity | Counting steps, only if chosen |
 | Biometrics | App lock |
@@ -250,7 +250,7 @@ Said openly, so that nobody has to find out alone:
 
 - **Not yet tried on a real phone in this form.** Hamrah comes out of an app that is in daily use on phones, but the parts made anew for
   it (accounts, groups, Rust core, khatm, goals, Qaza plan, Hifz, search for towns) have so far been tested on the computer only.
-- **The rules in SQL** have been read and checked by hand, and not yet run against a live Supabase project.
+- **The rules in SQL** ran on a live Supabase project, with 44 checks by invented people ([`server/tests/rules.sql`](server/tests/rules.sql)). Signing in and groups between real phones have not been tried yet.
 - **Sign-in by a code sent by mail** is written but switched off, because it needs a mail service.
 - **Tafsir is Arabic only.** No short Urdu or English tafsir was found that may be passed on in a free app.
 - **The six books of hadith are Arabic only** for the same reason. The collection of HadeethEnc has Urdu and English.

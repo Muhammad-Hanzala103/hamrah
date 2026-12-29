@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.hamrah.prayer.R
 import app.hamrah.prayer.container
 import app.hamrah.prayer.data.Settings
+import app.hamrah.prayer.reminder.FullScreen
 import app.hamrah.prayer.reminder.PrayerNotifications
 
 /** One thing that keeps reminders from appearing, and the page of the phone where it is changed. */
@@ -59,6 +60,7 @@ private fun blocks(context: Context): List<Block> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canBeExact(context)) {
         add(Block(context.getString(R.string.bl_exact), Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())))
     }
+    FullScreen.hindrance(context)?.let { (text, fix) -> add(Block(context.getString(text), fix)) }
 }
 
 @RequiresApi(Build.VERSION_CODES.S)

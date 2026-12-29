@@ -1991,6 +1991,17 @@
     <string name="hd_book_sahih">تلقّى العلماء هذا الكتاب بالقبول على أنه صحيح جملةً، ولذلك لا يذكر المصدر درجة لكل حديث.</string>
     <string name="hd_verdict_note">الأحكام لمن سُمّي من العلماء كما ينقلها المصدر، وللفتوى اسأل أهل العلم.</string>
     <string name="hd_sound_only">صحيح أو حسن</string>
+    <string name="channel_azan">الأذان</string>
+    <string name="fs_title">الأذان كالمكالمة</string>
+    <string name="fs_switch">ملء الشاشة كلها</string>
+    <string name="fs_note">إذا كانت الشاشة مطفأة أو مقفلة ظهر الأذان على الشاشة كلها، ويُوقف بالسحب. وأثناء استخدام الهاتف ينزل من الأعلى.</string>
+    <string name="fs_try">جرّبه بعد 6 ثوانٍ</string>
+    <string name="fs_try_note">اضغط الزر ثم أطفئ الشاشة وانتظر.</string>
+    <string name="fs_slide">اسحب لإيقاف الأذان</string>
+    <string name="fs_let">دعه يكمل</string>
+    <string name="fs_android">الهاتف لا يسمح للأذان بملء الشاشة. اسمح لتطبيق Hamrah بإشعارات ملء الشاشة.</string>
+    <string name="fs_xiaomi">هذا الهاتف يمنع الأذان على شاشة القفل. اسمح بالخيارين: «Show on Lock screen» و«Open new windows while running in the background».</string>
+    <string name="fs_home">لا يمكن للأذان ملء الشاشة بعد. انظر هنا.</string>
     <string-array name="hijri_months">
         <item>محرم</item>
         <item>صفر</item>

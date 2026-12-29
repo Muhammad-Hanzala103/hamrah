@@ -11,12 +11,9 @@ import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
-import android.text.TextDirectionHeuristics
-import android.text.TextPaint
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withTranslation
 import app.hamrah.prayer.R
@@ -48,6 +45,7 @@ class DoctorReport(context: Context, private val report: CycleReport, language: 
         Configuration(context.resources.configuration).apply { setLocale(localeOf(language)) },
     )
     private val rtl = language.isRtl
+    private val faces = Faces.of(context)
     private val locale: Locale = words.resources.configuration.dateLocale()
 
     private class Piece(val item: PageItem, val draw: (Canvas, Float) -> Unit)
@@ -180,7 +178,10 @@ class DoctorReport(context: Context, private val report: CycleReport, language: 
             val right = MARGIN + INNER
             fun x(day: LocalDate) = left + (right - left) * ChronoUnit.DAYS.between(report.from, day) / length
             fun y(value: Double) = top + 8f + tall * (1 - ((value - low) / (high - low))).toFloat()
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 8f
+                typeface = faces.plain
+            }
             listOf(low, (low + high) / 2, high).forEach { value ->
                 paint.color = LINE
                 canvas.drawLine(left, y(value), right, y(value), paint)
@@ -211,14 +212,7 @@ class DoctorReport(context: Context, private val report: CycleReport, language: 
     }
 
     private fun layout(text: String, size: Float, color: Int, bold: Boolean, width: Float): StaticLayout {
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = size
-            this.color = color
-            textLocale = locale
-            typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
-        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt()).setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR).setIncludePad(true).build()
+        return faces.layout(text, size, color, width, Layout.Alignment.ALIGN_NORMAL, if (bold) Faces.Role.STRONG else Faces.Role.PLAIN, rtl, locale, strict = true)
     }
 
     private fun drawPage(canvas: Canvas, number: Int) {

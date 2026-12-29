@@ -2133,6 +2133,17 @@
     <string name="hd_book_sahih">The scholars accept this book as Sahih as a whole. The source therefore names no grade for single hadiths.</string>
     <string name="hd_verdict_note">The grades are those of the scholars named, as the source gives them. For a ruling ask a scholar.</string>
     <string name="hd_sound_only">Sahih or Hasan</string>
+    <string name="channel_azan">Azan</string>
+    <string name="fs_title">Azan like a call</string>
+    <string name="fs_switch">Fill the whole screen</string>
+    <string name="fs_note">With the screen off or locked, the Azan opens on the whole screen, with a slider to stop it. While you use the phone, it drops down from the top.</string>
+    <string name="fs_try">Try it in 6 seconds</string>
+    <string name="fs_try_note">Tap, then turn the screen off and wait.</string>
+    <string name="fs_slide">Slide to stop the Azan</string>
+    <string name="fs_let">Let it play</string>
+    <string name="fs_android">The phone does not let the Azan fill the screen. Allow full screen notifications for Hamrah.</string>
+    <string name="fs_xiaomi">This phone keeps the Azan off the locked screen. Allow both: “Show on Lock screen” and “Open new windows while running in the background”.</string>
+    <string name="fs_home">The Azan cannot fill the screen yet. Look here.</string>
     <string-array name="search_examples">
         <item>Witr</item>
         <item>Dua e Qunoot</item>

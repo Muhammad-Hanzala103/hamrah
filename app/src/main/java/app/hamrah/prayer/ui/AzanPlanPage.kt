@@ -67,6 +67,7 @@ import app.hamrah.prayer.data.Settings
 import app.hamrah.prayer.data.awayAt
 import app.hamrah.prayer.data.quiets
 import app.hamrah.prayer.data.with
+import app.hamrah.prayer.reminder.FullScreen
 import app.hamrah.prayer.reminder.nextReminder
 import java.time.DayOfWeek
 import java.time.Instant
@@ -117,6 +118,7 @@ fun AzanPlanPage(settings: Settings, now: Instant) {
     fun change(edit: (AzanPlan) -> AzanPlan) { container.scope.launch { container.settings.updateAzanPlan(edit) } }
     PageColumn {
         NowCard(settings, plan, now, ::change)
+        CallCard(settings)
         WeekCard(settings, plan, now, ::change)
         AwayCard(plan, ::change)
         LoudCard(plan, ::change)
@@ -337,6 +339,29 @@ private fun InsteadChoice(chosen: Instead, onPick: (Instead) -> Unit) = Choices(
         Instead.NOTHING -> R.string.instead_nothing
     }
 }, onPick)
+
+/** The Azan over the whole screen, and what the phone may have against it. */
+@Composable
+private fun CallCard(settings: Settings) = InfoCard(R.string.fs_title, R.drawable.art_bell) {
+    val context = LocalContext.current
+    val container = context.container
+    SwitchRow(R.string.fs_switch, settings.alerts.fullScreen, R.string.fs_note) { on -> container.scope.launch { container.settings.updateAlerts { it.copy(fullScreen = on) } } }
+    if (!settings.alerts.fullScreen) return@InfoCard
+    var looks by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        looks++
+        onPauseOrDispose {}
+    }
+    remember(looks) { FullScreen.hindrance(context) }?.let { (text, fix) ->
+        Text(stringResource(text), color = MaterialTheme.colorScheme.error)
+        GoldButton(stringResource(R.string.open_settings), { context.tryStart(fix) })
+    }
+    OutlinedButton({
+        val slot = container.schedule.next(container.clock.instant(), settings.place)
+        FullScreen.tryIt(context, slot.date, slot.prayer)
+    }) { Text(stringResource(R.string.fs_try)) }
+    Text(stringResource(R.string.fs_try_note), style = MaterialTheme.typography.bodySmall)
+}
 
 /** Whether it is heard although the phone is to be silent, and how loud. */
 @Composable

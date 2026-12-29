@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark in one colour, for themed icons: H and N inside a mihrab. -->
+<!-- The mark in one colour, for themed icons: two woven squares around a crescent. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M34,80V54C34,42 43,34 54,26C65,34 74,42 74,54V80Z"
-        android:strokeWidth="4"
+        android:pathData="M50.11,33.5L74.5,33.5L74.5,40.91M74.5,50.11L74.5,74.5L67.09,74.5M57.89,74.5L33.5,74.5L33.5,67.09M33.5,57.89L33.5,33.5L40.91,33.5M65.74,36.75L82.99,54L77.75,59.24M71.25,65.74L54,82.99L48.76,77.75M42.26,71.25L25.01,54L30.25,48.76M36.75,42.26L54,25.01L59.24,30.25"
+        android:strokeWidth="3.8"
         android:strokeColor="#FFE3C26B"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M43,72V54M54,72V54M65,72V54M43,63H54M54,54L65,72"
-        android:strokeWidth="4"
-        android:strokeColor="#FFE3C26B"
-        android:strokeLineCap="round" />
+        android:fillColor="#FFE3C26B"
+        android:pathData="M55.86,44.22A8.8,8.8 0 1 0 63.79,55.81A7.2,7.2 0 1 1 55.86,44.22Z" />
 </vector>

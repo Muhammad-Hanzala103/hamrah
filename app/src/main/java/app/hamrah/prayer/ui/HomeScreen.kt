@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.hamrah.prayer.R
 import app.hamrah.prayer.container
 import app.hamrah.prayer.core.sky.Moon
@@ -67,7 +69,9 @@ import app.hamrah.prayer.data.PrayerStatus
 import app.hamrah.prayer.data.Settings
 import app.hamrah.prayer.data.Weather
 import app.hamrah.prayer.data.daysLeft
+import app.hamrah.prayer.data.ReminderMode
 import app.hamrah.prayer.diagnostics.CrashLog
+import app.hamrah.prayer.reminder.FullScreen
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -108,7 +112,16 @@ fun HomeScreen(
     val specials = remember(hijri) { HijriCalendar.specialDays(hijri) }
     val sync by container.autoBackup.state.collectAsStateWithLifecycle()
     val notice = CrashLog.hasUnseen(context)
-    val extras = listOf(notice, sync.needsOwner, specials.isNotEmpty(), hijri.month == HijriCalendar.RAMADAN).count { it }
+    // Looked at again whenever the page comes back from the settings of the phone.
+    var looks by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        looks++
+        onPauseOrDispose {}
+    }
+    val called = remember(looks, settings.alerts, settings.reminders) {
+        settings.alerts.fullScreen && settings.reminders.values.any { it == ReminderMode.AZAN } && FullScreen.hindrance(context) != null
+    }
+    val extras = listOf(notice, called, sync.needsOwner, specials.isNotEmpty(), hijri.month == HijriCalendar.RAMADAN).count { it }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -168,6 +181,11 @@ fun HomeScreen(
             if (notice) {
                 HamrahCard(onClick = { onOpen(Page.CHECK) }, padding = 12.dp) {
                     Text(stringResource(R.string.check_hint), color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+            if (called) {
+                HamrahCard(onClick = { onOpen(Page.AZAN) }, padding = 12.dp) {
+                    Text(stringResource(R.string.fs_home), color = MaterialTheme.colorScheme.secondary)
                 }
             }
             if (sync.needsOwner) BackupHint { onOpen(Page.BACKUP) }
@@ -244,7 +262,7 @@ private fun Glance(
 }
 
 /** The sky at that hour, from top to bottom. */
-private fun skyOf(prayer: Prayer?): List<Color> = when (prayer) {
+internal fun skyOf(prayer: Prayer?): List<Color> = when (prayer) {
     Prayer.FAJR -> listOf(Color(0xFF10284A), Color(0xFF2B4D6B), Color(0xFF8A6A5C))
     Prayer.ZUHR -> listOf(Color(0xFF0B6B5B), Color(0xFF0E7A62), Color(0xFF2C8F6C))
     Prayer.ASR -> listOf(Color(0xFF0D5A4A), Color(0xFF3A6B45), Color(0xFF9A7A35))
@@ -273,7 +291,7 @@ private fun PrayerHero(state: TrackerState, tight: Float, onLogNow: (PrayerSlot)
             )
             // Large, at the lower corner. Its picture has a clear edge of its own, so nothing of it is cut off.
             BoxWithConstraints(Modifier.matchParentSize()) {
-                Art(R.drawable.art_mosque, minOf(maxWidth * 0.62f, maxHeight), Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 2.dp))
+                Art(R.drawable.art_mosque_large, minOf(maxWidth * 0.62f, maxHeight), Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 2.dp))
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = between(20, 13, tight))) {
                 Column(Modifier.fillMaxWidth(0.52f), verticalArrangement = Arrangement.spacedBy(between(4, 1, tight))) {

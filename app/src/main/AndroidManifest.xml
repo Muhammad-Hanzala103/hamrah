@@ -11,6 +11,8 @@
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
+    <!-- The Azan opens over the lock screen, like an alarm. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- For the vibration with the Azan, if it is turned on. -->
@@ -68,6 +70,14 @@
                 <data android:scheme="app.hamrah.prayer" android:host="signed-in" />
             </intent-filter>
         </activity>
+
+        <!-- A task of its own: closing it leads back to what was open before, not to the app behind the lock screen. -->
+        <activity
+            android:name=".ui.AzanActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="" />
 
         <receiver
             android:name=".widget.PrayerWidgetReceiver"

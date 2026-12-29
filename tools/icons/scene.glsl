@@ -64,6 +64,8 @@ float arch2(vec2 p, float w, float c, float h) {
   float d = p.y > 0.0 ? length(vec2(abs(p.x) + c, p.y)) - (w + c) : abs(p.x) - w;
   return max(d, -h - p.y);
 }
+// The outline of a square with round corners, b from the middle to a side.
+float sq2(vec2 p, float b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 float seg2(vec2 p, vec2 a, vec2 b, float r) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)) - r; }
 
 // The written word, one unit wide to each side of the middle.
