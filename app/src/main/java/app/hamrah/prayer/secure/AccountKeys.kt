@@ -10,8 +10,8 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
- * The keys of one account. All of them come from one secret that is made on the first phone and never sent anywhere. A
- * second phone gets it by the recovery code. The server only ever holds what was sealed with them, so not even whoever
+ * The keys of one account. All of them come from one secret that is made on the first phone. A second phone
+ * gets it from the Drive of its owner, if they allow it, or by the recovery code. It is never sent to the server. The server only ever holds what was sealed with them, so not even whoever
  * runs it can read a record.
  */
 class AccountKeys private constructor(private val secret: ByteArray) {

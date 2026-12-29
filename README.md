@@ -61,7 +61,7 @@ What sets it apart:
 ### Quran and hadith
 
 - The **whole Quran** in the Uthmani text, by surah or para, as verses or as pages of a book, with rukus, paras and colours for tajweed.
-- **Translations** in Urdu and English and the Indo-Pak script, loaded when they are first chosen. For readers of Roman Urdu the Urdu
+- **Translations** in Urdu and English and the Indo-Pak script are in the app and work without internet from the first day; only Kanz ul Iman is loaded once, when it is chosen. For readers of Roman Urdu the Urdu
   translation is written in Latin letters on the phone, word for word.
 - **Tafsir**, verse by verse (at present in Arabic, see [Known limits](#known-limits)).
 - **Recitation** verse by verse or by surah; the word being recited is marked; speed, repetition and translation in between.
@@ -110,13 +110,15 @@ backups to a file or folder of your choice, and a check of the app by itself.
 - **No tracking**: no analytics, no advertisements, no identifiers, no crash reports that leave the phone by themselves.
 - **End-to-end encryption.** Each account has a secret that is made on the phone. Its records are sealed with it, and what you share is
   sealed for the person who receives it (X25519, HKDF, AES-256-GCM). The server sees who shares with whom and when, and how much, but not what.
-- **A recovery code** of 28 signs brings the records to a new phone. Without phone and code nobody can open them, not even who runs the server.
+- **A new phone needs no code.** Signing in with the same Google account brings records, settings and bookmarks back by themselves. The key for
+  it waits in a hidden folder in the user's own Google Drive (`drive.appdata`: the app can see nothing else there). Google has the key but not the
+  records, the server has the records but not the key. Whoever does not allow the folder uses a recovery code of 28 signs instead.
 - **Rules on the server**, not only in the app: every table is closed, and each function checks who is asking. See [`server/schema.sql`](server/schema.sql).
 - **Permissions** are asked for only when a feature needs them, and every one can be refused.
 
 | Permission | What for |
 |---|---|
-| Internet | Translations, recitation, weather, groups |
+| Internet | Recitation, Kanz ul Iman, weather, groups |
 | Approximate location | Prayer times and Qibla; a town can be typed instead. An exact position is never asked for |
 | Notifications, exact alarms, start after boot, vibration, wake lock, foreground service, full screen notifications | Azan and reminders at the right minute, recitation with the screen off |
 | Microphone | Recording a recitation, speaking a search |
@@ -127,12 +129,14 @@ Which services are asked, and with what:
 
 | Service | What is sent | When |
 |---|---|---|
-| tanzil.net, quranenc.com, jsDelivr | Nothing but the request for a text | When you choose a translation, script or tafsir |
+| tanzil.net | Nothing but the request for a text | Only when you choose Kanz ul Iman |
 | everyayah.com, quran.com | Surah and verse | When you listen |
 | Open-Meteo | A rounded position; the name of a town | Weather, search for a town |
 | Aladhan | A rounded position | When you compare the times |
 | GitHub | Nothing but the request | When you look for a new version |
+| Google Gemini or OpenRouter, through your own server | The question, the pages of the app that fit, and your name, age, birthday and gender unless you switch that off | Only a general question to Rafiq, and only when the server has the Rafiq function. The server of the official app does not have it at present |
 | Your Supabase server | Account, group, sealed records | Only with an account |
+| Google Drive, hidden folder of the app | The key of the account, no records | Right after signing in, if you allow it |
 
 ## How it is made
 
@@ -231,8 +235,8 @@ Accounts, groups and Rafiq need a Supabase project; the free plan is enough for 
 1. Choose a language and, if you like, tell the app your place. Prayer times are there at once.
 2. **Settings → Place** has the method, the rule for Asr and single corrections. Compare once with your mosque.
 3. **Settings → Azan** decides what sounds at which prayer. Some makers of phones stop apps in the background; the page *Check* says what to change.
-4. **Quran → choose a translation**; it is loaded once and then works offline.
-5. For family and friends: **Settings → Account**, sign in, **write down the recovery code**, then **Groups → new group** and send the invitation.
+4. **Quran**: a translation in your language already stands under the verses; another one, or none, is chosen at the top.
+5. For family and friends: **Settings → Account**, sign in, then **Groups → new group** and send the invitation.
 6. On the page of a person choose what they may see. It can be taken back at any time.
 
 ## Tests
@@ -243,7 +247,7 @@ Accounts, groups and Rafiq need a Supabase project; the free plan is enough for 
 | App | `./gradlew :app:testDebugUnitTest` | Records, texts, synchronisation between several people, encryption, backups, reminders, all four languages |
 | Server functions | `node --test server/functions/*/index.test.mjs` | Limits, refusals, no secrets in answers |
 
-The app is tested on the computer against the same Rust code that runs on the phone.
+The app is tested on the computer against the same Rust code that runs on the phone: 417 tests of the app in version 1.1.0.
 
 ## Known limits
 
@@ -295,9 +299,9 @@ Texts, fonts and sounds belong to others and keep their own terms:
 | What | From | Terms |
 |---|---|---|
 | Quran, Uthmani text | [Tanzil Project](https://tanzil.net) | CC BY 3.0, unchanged |
-| Quran, Indo-Pak script | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) | Unlicense; loaded by the phone |
+| Quran, Indo-Pak script | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) | Unlicense |
 | Kanz ul Iman, Ahmad Raza Khan | [Tanzil](https://tanzil.net/trans/) | Non-commercial; loaded by the phone, not in this repository |
-| Other translations, tafsir | [QuranEnc.com](https://quranenc.com) | Unchanged, with the source; loaded by the phone |
+| Muhammad Junagarhi (Urdu), Rowwad and Noor International (English), Al-Muyassar and Al-Mukhtasar (Arabic tafsir) | [QuranEnc.com](https://quranenc.com) | Unchanged, with source and version, which stand in the first line of each file |
 | Hadith with Urdu and English | [HadeethEnc.com](https://hadeethenc.com) | Unchanged, with the source |
 | Six books in Arabic | [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) | Unlicense |
 | Recitation | [EveryAyah](https://everyayah.com): Mishary Rashid Alafasy, Mahmoud Khalil Al-Husary | Belongs to the reciters; loaded by the phone |

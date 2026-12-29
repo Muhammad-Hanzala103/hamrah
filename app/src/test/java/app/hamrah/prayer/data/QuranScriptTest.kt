@@ -61,12 +61,36 @@ class QuranScriptTest {
     fun `the answers of the sources are read, and anything else is not`() {
         val verses = mapOf(AyahRef(1, 1) to ReadVerse("One\nline", "[1] a note"), AyahRef(1, 2) to ReadVerse("Two | three"))
         assertEquals("kept and read again without loss", verses, QuranTexts.parse(QuranTexts.write(verses)))
-        val enc = """{"result":[{"id":"1","sura":"1","aya":"1","arabic_text":"x","translation":" One ","footnotes":"n"},{"id":"2","sura":"1","aya":"2","arabic_text":"x","translation":"Two","footnotes":null}]}"""
-        assertEquals(mapOf(AyahRef(1, 1) to ReadVerse("One", "n"), AyahRef(1, 2) to ReadVerse("Two")), QuranTexts.answerOf(enc))
         assertEquals(mapOf(AyahRef(1, 1) to ReadVerse("One"), AyahRef(114, 6) to ReadVerse("Last")), QuranTexts.fromTanzil("1|1|One\n114|6|Last\n\n# Source: tanzil.net\n#=====\n"))
-        assertEquals(mapOf(AyahRef(1, 1) to ReadVerse("بسم")), QuranTexts.fromQuranApi("""{"quran":[{"chapter":1,"verse":1,"text":"\u200Fبسم\u200F"}]}"""))
         for (other in listOf("", "<html>busy</html>", "{}", """{"result":"no"}""")) {
-            assertTrue(QuranTexts.answerOf(other).isEmpty() && QuranTexts.fromQuranApi(other).isEmpty() && QuranTexts.fromTanzil(other).isEmpty())
+            assertTrue(QuranTexts.fromTanzil(other).isEmpty())
+        }
+    }
+
+    @Test
+    fun `the texts of the app are whole, and name their source`() {
+        val places = all.map { AyahRef(it.surah, it.number) }.toSet()
+        val inApp = ReadingText.entries.filter { it.isInApp }
+        assertEquals("Tanzil.net does not allow it to be passed on", listOf(ReadingText.KANZ_UL_IMAN), ReadingText.entries - inApp.toSet())
+        assertFalse(File("src/main/assets/" + QuranTexts.pathOf(ReadingText.KANZ_UL_IMAN.id)).exists())
+        for (id in inApp.map { it.id } + TafsirText.entries.map { it.id }) {
+            val text = assets(QuranTexts.pathOf(id)).bufferedReader().use { it.readText() }
+            val verses = QuranTexts.parse(text)
+            assertEquals(id, places, verses.keys)
+            assertTrue(id, verses.values.none { it.text.isBlank() })
+            val (version, source) = text.lineSequence().first().removePrefix("#").split("|")
+            assertEquals(version, QuranTexts.versionIn(text.lineSequence().first()))
+            if (id == ReadingText.INDOPAK.id) assertEquals("fawazahmed0/quran-api", source)
+            else assertTrue(id, source == "QuranEnc.com" && Regex("[0-9]+\\.[0-9]+\\.[0-9]+").matches(version))
+        }
+    }
+
+    @Test
+    fun `a translation in the language of the reader is there from the first day, without internet`() {
+        for (language in TextLanguage.entries - TextLanguage.ARABIC) {
+            val usual = checkNotNull(ReadingText.usualFor(language))
+            assertTrue(usual.isInApp && !usual.isScript)
+            assertEquals(language.readsUrdu, usual.language == TextLanguage.URDU)
         }
     }
 }

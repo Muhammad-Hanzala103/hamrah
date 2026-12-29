@@ -23,6 +23,9 @@ import java.util.zip.ZipException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 enum class RestoreResult { DONE, UNREADABLE, OTHER_PERSON, NEWER_APP_NEEDED }
 
@@ -41,6 +44,8 @@ class BackupManager(
     private val clock: Clock,
     private val onRestored: suspend () -> Unit,
 ) {
+    private val json = Json { ignoreUnknownKeys = true }
+
     /** Writes everything, including gift files and recitations, to [target]. Null when it could not be written. */
     suspend fun export(target: Uri, password: CharArray): BackupSummary? = write(password) {
         context.contentResolver.openOutputStream(target, "wt") ?: throw FileNotFoundException()
@@ -154,37 +159,71 @@ class BackupManager(
         if (before.lastRead == null || replace) data.lastRead?.let(AyahRef::parse)?.let { settings.setLastRead(it) }
     }
 
-    private suspend fun collect(): BackupData? {
+    /** What the account keeps besides the records. The same choices always give the same text. */
+    @Serializable
+    private data class AccountChoices(val data: BackupData, val keepHealth: Boolean = false)
+
+    suspend fun choices(): String? = person()?.let {
+        json.encodeToString(
+            AccountChoices.serializer(),
+            AccountChoices(it.copy(settings = it.settings.toSortedMap(), bookmarks = it.bookmarks.sorted(), hadithMarks = it.hadithMarks.sorted()), settings.settings.first().keepHealth),
+        )
+    }
+
+    /**
+     * On a phone that was not used yet everything is taken, also in place of what the app sets by itself on its first
+     * start. Elsewhere the choices already made stay. False when a newer version of the app wrote them.
+     */
+    suspend fun takeChoices(text: String): Boolean {
+        val choices = try {
+            json.decodeFromString(AccountChoices.serializer(), text)
+        } catch (_: SerializationException) {
+            return true
+        }
+        if (choices.data.version > BackupData.CURRENT_VERSION) return false
+        val owner = settings.settings.first().owner?.id
+        val isNew = settings.settings.first().profile == Profile() && database.backupDao().prayers().none { it.ownerId == owner }
+        if (isNew) settings.importChoices(choices.data.settings, replace = true)
+        restoreSettings(choices.data, RestoreMode.MERGE, null)
+        if (choices.keepHealth) settings.setKeepHealth(true)
+        onRestored()
+        return true
+    }
+
+    /** Everything but the records. */
+    private suspend fun person(): BackupData? {
         val current = settings.settings.first()
         val owner = current.owner ?: return null
         val reading = settings.reading.first()
-        val choices = settings.exportChoices()
-        val hadithMarks = settings.hadithMarks.first().map(HadithMark::toString)
+        return BackupData(
+            ownerId = owner.id, prayers = emptyList(), trips = emptyList(), gifts = emptyList(), giftFiles = emptyList(), health = emptyList(),
+            lastRead = reading.lastRead?.toString(), bookmarks = reading.bookmarks.map(AyahRef::toString),
+            hadithMarks = settings.hadithMarks.first().map(HadithMark::toString),
+            mosque = current.mosque, profile = current.profile.copy(photo = 0), settings = settings.exportChoices(),
+        )
+    }
+
+    private suspend fun collect(): BackupData? {
+        val person = person() ?: return null
+        val owner = person.ownerId
         val dao = database.backupDao()
         val now = clock.instant()
         return database.withTransaction {
             // Of others only what was given for good: presents that are already open.
-            val gifts = dao.gifts().filter { it.fromId == owner.id || (it.received && it.unlockAt <= now) }
+            val gifts = dao.gifts().filter { it.fromId == owner || (it.received && it.unlockAt <= now) }
             val names = gifts.mapTo(mutableSetOf()) { it.id }
-            BackupData(
-                ownerId = owner.id,
-                prayers = dao.prayers().filter { it.ownerId == owner.id },
-                trips = dao.trips().filter { it.ownerId == owner.id },
+            person.copy(
+                prayers = dao.prayers().filter { it.ownerId == owner },
+                trips = dao.trips().filter { it.ownerId == owner },
                 gifts = gifts,
                 giftFiles = dao.giftFiles().filter { it.giftId in names },
-                health = dao.health().filter { it.ownerId == owner.id },
-                lastRead = reading.lastRead?.toString(),
-                bookmarks = reading.bookmarks.map(AyahRef::toString),
-                hadithMarks = hadithMarks,
-                recitations = dao.recitations().filter { it.ownerId == owner.id },
-                fasts = dao.fasts().filter { it.ownerId == owner.id },
-                nafl = dao.nafl().filter { it.ownerId == owner.id },
-                symptoms = dao.symptoms().filter { it.ownerId == owner.id },
-                debts = dao.debts().filter { it.ownerId == owner.id },
-                hifz = dao.hifz().filter { it.ownerId == owner.id },
-                mosque = current.mosque,
-                profile = current.profile.copy(photo = 0),
-                settings = choices,
+                health = dao.health().filter { it.ownerId == owner },
+                recitations = dao.recitations().filter { it.ownerId == owner },
+                fasts = dao.fasts().filter { it.ownerId == owner },
+                nafl = dao.nafl().filter { it.ownerId == owner },
+                symptoms = dao.symptoms().filter { it.ownerId == owner },
+                debts = dao.debts().filter { it.ownerId == owner },
+                hifz = dao.hifz().filter { it.ownerId == owner },
                 savedAt = now,
             )
         }

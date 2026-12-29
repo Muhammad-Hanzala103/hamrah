@@ -39,6 +39,14 @@ private data class SentGrant(val person: String, val category: ShareCategory, va
 /** Which records the owner wants in the account besides the ones that always are. */
 data class Kept(val health: Boolean, val fasts: Boolean)
 
+/** What is no record: name, place, ways of calculating, bookmarks and the like, as one text. */
+interface Choices {
+    suspend fun read(): String?
+
+    /** On a new phone. False when this version of the app cannot read them; then they are left as they are. */
+    suspend fun take(text: String): Boolean
+}
+
 /**
  * Two-way sync of one account. Own records are sealed with the keys of the account, and for every record the later
  * change wins. What others may see is sealed for each of them. The phone's database stays the source for the whole
@@ -52,6 +60,7 @@ class SyncEngine(
     private val cursors: SyncCursors,
     private val keys: AccountKeys,
     private val cards: CardExchange,
+    private val choices: Choices? = null,
     private val kept: suspend () -> Kept,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -108,6 +117,9 @@ class SyncEngine(
         val people = circle.people.associateBy { it.id }
         var filesPending = false
 
+        // Before the records, because it also says which of them are wanted.
+        choices?.let { exchange(it) }
+
         // Pulling first lets a newer change from this person's other phone win over ours.
         for (table in listOf(prayers, trips, nafl, debts, hifz)) both(table)
         val keep = kept()
@@ -158,6 +170,21 @@ class SyncEngine(
         dao.recitations().filter { it.deleted }.forEach { files.removeFromPhone(it.id) }
         if (sent > 0) pushShares(account.id, people)
         return SyncReport(filesPending)
+    }
+
+    /** The first time on this phone they are brought here, and from then on kept there whenever they change. */
+    private suspend fun exchange(choices: Choices) {
+        val name = keys.nameOf(CHOICES, CHOICES)
+        if (cursors.get(CHOICES) == 0L) {
+            val there = cloud.changedSince(CHOICES, 0).lastOrNull { it.name == name }?.let { keys.open(CHOICES, name, it.data) }
+            if (there != null && !choices.take(there)) return
+        }
+        val text = choices.read() ?: return
+        val mark = text.hashCode().toLong() or NOT_ZERO
+        if (cursors.get(CHOICES) == mark) return
+        // The server takes no larger row, and records must not wait for that.
+        if (text.toByteArray().size <= MOST_CHOICES) cloud.put(CHOICES, listOf(CloudRow(name, keys.seal(CHOICES, name, text))))
+        cursors.set(CHOICES, mark)
     }
 
     /** After the account was made anew the server has nothing, so everything counts as not yet sent. */
@@ -388,6 +415,9 @@ class SyncEngine(
     private companion object {
         const val OVERLAP_MILLIS = 120_000L
         const val BATCH = 200
+        private const val CHOICES = "choices"
+        private const val NOT_ZERO = 1L shl 40
+        private const val MOST_CHOICES = 150_000
         const val GRANTS = "grants"
         const val STUBS = "stubs"
     }

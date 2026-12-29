@@ -118,7 +118,6 @@ internal fun RecitationBar(surah: Int, from: Int, own: Boolean = true) {
                 )
             })
         }
-        if (playback?.withoutTafsir == true) Text(stringResource(R.string.tafsir_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         Segments(Reciter.entries, reciter, { it.label.substringAfterLast(' ') }) {
             player.reciter = it
             reciter = it

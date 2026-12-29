@@ -56,6 +56,8 @@ class SupabaseClient(
         @SerialName("refresh_token") val refresh: String,
         @SerialName("expires_in") val expiresIn: Long,
         val user: User,
+        /** From Google, only right after signing in: opens the own folder of the app in the Drive of the user. */
+        @SerialName("provider_token") val drive: String? = null,
     )
 
     /** The page to open in the browser. Only whoever holds the secret made here can use the code that comes back. */
@@ -64,7 +66,7 @@ class SupabaseClient(
         pending(context).edit().putString(VERIFIER, verifier).commit()
         val challenge = encode(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
         return "$baseUrl/auth/v1/authorize".toUri().buildUpon()
-            .appendQueryParameter("provider", "google").appendQueryParameter("redirect_to", RETURN)
+            .appendQueryParameter("provider", "google").appendQueryParameter("redirect_to", RETURN).appendQueryParameter("scopes", OwnDrive.SCOPE)
             .appendQueryParameter("code_challenge", challenge).appendQueryParameter("code_challenge_method", "s256").build()
     }
 
@@ -96,8 +98,14 @@ class SupabaseClient(
     /** Written at once: after a change of profile the app starts anew right behind this. */
     private fun keep(new: Tokens) {
         store.edit().putString(ACCESS, new.access).putString(REFRESH, new.refresh).putLong(EXPIRES, clock.millis() + new.expiresIn * 1000)
-            .putString(USER, new.user.id).putString(EMAIL, new.user.email.orEmpty()).commit()
+            .putString(USER, new.user.id).putString(EMAIL, new.user.email.orEmpty())
+            .apply { if (new.drive != null) putString(DRIVE, new.drive).putLong(DRIVE_UNTIL, clock.millis() + DRIVE_MILLIS) }.commit()
     }
+
+    /** Null most of the time: it lasts for an hour after signing in, and only until the key was exchanged. */
+    val driveToken: String? get() = store.getString(DRIVE, null)?.takeIf { store.getLong(DRIVE_UNTIL, 0) > clock.millis() }
+
+    fun forgetDrive() = store.edit().remove(DRIVE).remove(DRIVE_UNTIL).apply()
 
     /** The server forgets this session, too; without a connection it ends there by itself. */
     suspend fun signOut() {
@@ -183,6 +191,9 @@ class SupabaseClient(
         private const val USER = "user"
         private const val EMAIL = "email"
         private const val VERIFIER = "verifier"
+        private const val DRIVE = "drive"
+        private const val DRIVE_UNTIL = "drive_until"
+        private const val DRIVE_MILLIS = 50 * 60_000L
 
         /** Apart from every session, because the profile may be another one when the browser comes back. */
         private fun pending(context: Context) = context.getSharedPreferences("sign_in", Context.MODE_PRIVATE)

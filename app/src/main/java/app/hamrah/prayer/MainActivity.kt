@@ -213,6 +213,7 @@ class MainActivity : FragmentActivity() {
             }
         }
         if (savedInstanceState == null) signedIn(intent)
+        container.quranTexts.followLanguage()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 container.whereabouts.refresh()

@@ -52,8 +52,8 @@ import kotlinx.serialization.SerializationException
 
 enum class SyncOutcome { DONE, FILES_PENDING, OFFLINE, REFUSED, FAILED, SIGNED_OUT, NEEDS_CODE, WAITS_FOR_GUARDIAN }
 
-/** After [SWITCHED] the app has to start anew to show the profile of the other account. */
-enum class SignInResult { DONE, FAILED, OFFLINE, NO_BROWSER, SWITCHED }
+/** After [SWITCHED] the app has to start anew to show the profile of the other account. [RESTORED]: records of before came back. */
+enum class SignInResult { DONE, RESTORED, FAILED, OFFLINE, NO_BROWSER, SWITCHED }
 
 /** What came of something that was asked of the server at once. */
 enum class CloudAnswer { DONE, OFFLINE, REFUSED }
@@ -69,6 +69,8 @@ data class SyncState(
     val lastSuccess: Instant? = null,
     /** The recovery code has not been written down yet, as far as the app was told. */
     val codeUnsaved: Boolean = false,
+    /** The key waits in the Drive of the owner, so that signing in is enough on the next phone. */
+    val inDrive: Boolean = false,
 )
 
 /** Signs in, keeps the keys of the account and decides when to sync. */
@@ -84,6 +86,8 @@ class SyncManager(
     private val projects: ProjectStore,
     private val clock: Clock,
     private val cards: CardExchange,
+    private val choices: Choices,
+    private val drive: KeyPlace,
     private val onSwitch: suspend (suffix: String) -> Unit,
     private val onSignOut: suspend () -> Unit,
     /** False in a preview with invented people, which then has no connection at all. */
@@ -101,11 +105,15 @@ class SyncManager(
 
     private val running = Mutex()
     private val changed = AtomicBoolean(false)
+
+    /** How often a key came back from the Drive since the start. */
+    @Volatile
+    private var broughtKey = 0
     private val mutableState = MutableStateFlow(
         SyncState(
             configured = enabled && supabase.isConfigured, account = address(),
             lastSuccess = notes.getLong(LAST_SUCCESS, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
-            codeUnsaved = notes.getBoolean(CODE_UNSAVED, false),
+            codeUnsaved = notes.getBoolean(CODE_UNSAVED, false), inDrive = notes.getBoolean(IN_DRIVE, false),
         ),
     )
     val state: StateFlow<SyncState> = mutableState.asStateFlow()
@@ -113,7 +121,7 @@ class SyncManager(
     private fun address() = supabase.session?.let { it.email.ifEmpty { it.userId.take(8) } }.takeIf { enabled }
 
     private fun engine(keys: AccountKeys) = SyncEngine(
-        database.backupDao(), { block -> database.withTransaction { block() } }, cloud, files, cursors, keys, cards,
+        database.backupDao(), { block -> database.withTransaction { block() } }, cloud, files, cursors, keys, cards, choices,
         kept = { settings.settings.first().let { Kept(health = it.keepHealth, fasts = it.keepHealth || !it.isWoman) } },
     )
 
@@ -155,9 +163,11 @@ class SyncManager(
             SignInResult.SWITCHED
         } else {
             mutableState.update { it.copy(account = address(), outcome = null) }
-            run()
+            val before = broughtKey
+            val outcome = run()
             startPeriodic()
-            SignInResult.DONE
+            val worked = outcome == SyncOutcome.DONE || outcome == SyncOutcome.FILES_PENDING
+            if (broughtKey != before && worked) SignInResult.RESTORED else SignInResult.DONE
         }
     } catch (_: IOException) {
         SignInResult.OFFLINE
@@ -206,7 +216,7 @@ class SyncManager(
         keys.save(new)
         val since = notes.getLong(LAST_SUCCESS, 0)
         notes.edit().clear().putLong(LAST_SUCCESS, since).putBoolean(CODE_UNSAVED, true).apply()
-        mutableState.update { it.copy(codeUnsaved = true) }
+        mutableState.update { it.copy(codeUnsaved = true, inDrive = false) }
         engine(new).sendAllAgain()
     }
 
@@ -214,8 +224,8 @@ class SyncManager(
     private suspend fun keysOf(circle: Circle): AccountKeys? {
         val here = keys.load()
         val there = circle.me?.key.orEmpty()
-        if (here != null && here.publicKey == there) return here
-        if (there.isNotEmpty()) return null
+        if (here != null && here.publicKey == there) return here.also { putInDrive(it) }
+        if (there.isNotEmpty()) return fromDrive(there)
         // The first phone of this account makes the keys.
         val new = here ?: AccountKeys.create()
         val profile = settings.settings.first().profile
@@ -223,7 +233,46 @@ class SyncManager(
         val childUntil = profile.birthDate?.plusYears(Birthdays.CHILD_UNTIL.toLong())?.takeIf { it > today }
         people.set(cloud.setProfile(profile.nickname.ifBlank { "Hamrah" }, profile.avatar, new.publicKey, childUntil?.toString()))
         begin(new)
+        putInDrive(new)
         return new
+    }
+
+    /** Right after signing in on a new phone: the key that was put into the Drive of the owner by the phone of before. */
+    private suspend fun fromDrive(there: String): AccountKeys? {
+        val token = supabase.driveToken ?: return null
+        val account = supabase.session?.userId ?: return null
+        val found = try {
+            drive.find(token, account).mapNotNull(AccountKeys::parse).firstOrNull { it.publicKey == there }
+        } catch (_: CloudDeniedException) {
+            null // Not allowed on the page of Google: the code is asked for.
+        }
+        supabase.forgetDrive()
+        if (found != null) {
+            keys.save(found)
+            broughtKey++
+            isInDrive()
+        }
+        return found
+    }
+
+    /** Whatever goes wrong here holds up no record; without a connection it is tried again while the permission lasts. */
+    private suspend fun putInDrive(own: AccountKeys) {
+        val token = supabase.driveToken ?: return
+        val account = supabase.session?.userId ?: return
+        try {
+            drive.keep(token, account, own.code)
+            isInDrive()
+            supabase.forgetDrive()
+        } catch (_: CloudDeniedException) {
+            supabase.forgetDrive()
+        } catch (_: IOException) {
+            // The next run.
+        }
+    }
+
+    private fun isInDrive() {
+        notes.edit().putBoolean(IN_DRIVE, true).putBoolean(CODE_UNSAVED, false).apply()
+        mutableState.update { it.copy(inDrive = true, codeUnsaved = false) }
     }
 
     // Account and groups, at once and only with a connection
@@ -389,6 +438,7 @@ class SyncManager(
     private companion object {
         const val LAST_SUCCESS = "last_success"
         const val CODE_UNSAVED = "code_unsaved"
+        const val IN_DRIVE = "in_drive"
         const val PAUSE_MILLIS = 40_000L
         val NETWORK = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
     }

@@ -98,6 +98,44 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `a new phone gets the choices first, and with them the records that were wanted`() = runTest {
+        amina.choices = "Lahore, Hanafi"
+        amina.dao.putHealth(listOf(HealthDay("h1", me, date, updatedAt = now)))
+        amina.sync()
+        val newPhone = Phone("amina").apply { kept = Kept(health = false, fasts = false) }
+        newPhone.sync()
+        assertEquals(listOf("Lahore, Hanafi"), newPhone.taken)
+        assertEquals(1, newPhone.dao.health().size)
+        assertTrue("sealed", server.everything().none { "Lahore" in it })
+
+        amina.choices = "Multan, Hanafi"
+        amina.sync()
+        newPhone.sync()
+        assertEquals("only once: afterwards every phone has its own", "Lahore, Hanafi", newPhone.choices)
+        assertEquals(1, server.rowsOf("amina", "choices").size)
+        assertEquals("Multan, Hanafi", Phone("amina").also { it.sync() }.choices)
+    }
+
+    @Test
+    fun `an older app does not write over the choices of a newer one`() = runTest {
+        amina.choices = "newer app"
+        amina.sync()
+        val oldApp = Phone("amina").apply { choices = "old app" }
+        oldApp.sync()
+        oldApp.sync()
+        assertEquals("newer app", server.keysOf("amina").let { own -> server.rowsOf("amina", "choices").single().let { own.open("choices", it.name, it.data) } })
+    }
+
+    @Test
+    fun `choices of a phone that has some already stay, and too long ones hold up nothing`() = runTest {
+        amina.choices = "x".repeat(200_000)
+        amina.dao.putPrayers(listOf(prayer(Prayer.FAJR)))
+        amina.sync()
+        assertTrue(server.rowsOf("amina", "choices").isEmpty())
+        assertEquals(1, server.rowsOf("amina", "prayers").size)
+    }
+
+    @Test
     fun `rows of other keys are passed over`() = runTest {
         amina.dao.putPrayers(listOf(prayer(Prayer.FAJR)))
         amina.sync()
@@ -544,7 +582,19 @@ class SyncEngineTest {
                 shares = shares.filter { it.to != to || it.category != category } + Outgoing(to, category, grant, if (grant.isOn(now)) part(grant) else null)
             }
         }
-        private val engine = SyncEngine(dao, { it() }, server.cloudOf(account), this, this, keys, cards) { kept }
+        var choices = ""
+        val taken = mutableListOf<String>()
+        private val own = object : Choices {
+            override suspend fun read() = choices.ifEmpty { null }
+            override suspend fun take(text: String): Boolean {
+                if (text.startsWith("newer")) return false
+                taken += text
+                if (choices.isEmpty()) choices = text
+                kept = Kept(health = true, fasts = true)
+                return true
+            }
+        }
+        private val engine = SyncEngine(dao, { it() }, server.cloudOf(account), this, this, keys, cards, own) { kept }
 
         suspend fun sync() = engine.sync().also { tick(300) }
 

@@ -18,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,8 +36,6 @@ import app.hamrah.prayer.audio.Voice
 import app.hamrah.prayer.container
 import app.hamrah.prayer.data.Ayah
 import app.hamrah.prayer.data.Explained
-import app.hamrah.prayer.data.FetchException
-import app.hamrah.prayer.data.FetchProblem
 import app.hamrah.prayer.data.Tafsir
 
 /** Opened for every verse, a long explanation shows its beginning first. */
@@ -65,23 +62,15 @@ internal fun TafsirPart(ayah: Ayah) {
     var whole by rememberSaveable(ayah.surah, ayah.number) { mutableStateOf(false) }
     val source by container.tafsir.text.collectAsStateWithLifecycle()
     var found by remember(ayah.surah, ayah.number, source) { mutableStateOf<Explained?>(null) }
-    var problem by remember(ayah.surah, ayah.number) { mutableStateOf<FetchProblem?>(null) }
-    var tries by remember(ayah.surah, ayah.number) { mutableIntStateOf(0) }
     // While it is read aloud it is open in full, so that every word can be followed.
     val speaking by container.speaker.speaking.collectAsStateWithLifecycle()
     val playback by container.recitation.state.collectAsStateWithLifecycle()
     val key = "tafsir-${ayah.surah}:${ayah.number}"
     val said = speaking == key || playback?.takeIf { it.playing }?.track?.let { it.isTafsir && it.surah == ayah.surah && it.ayah == ayah.number } == true
     val open = said || (own ?: everywhere)
-    LaunchedEffect(open, ayah.surah, ayah.number, source, tries) {
+    LaunchedEffect(open, ayah.surah, ayah.number, source) {
         if (!open || found != null) return@LaunchedEffect
-        problem = null
-        try {
-            val all = container.tafsir.surah(ayah.surah, container.library.surah(ayah.surah).size)
-            found = all.firstOrNull { ayah.number in it.first..it.last } ?: Explained(ayah.number, ayah.number, "")
-        } catch (failed: FetchException) {
-            problem = failed.problem
-        }
+        found = container.tafsir.surah(ayah.surah).firstOrNull { ayah.number in it.first..it.last } ?: Explained(ayah.number, ayah.number, "")
     }
     Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -104,10 +93,6 @@ internal fun TafsirPart(ayah: Ayah) {
         if (!open) return@Column
         val part = found
         when {
-            problem != null -> {
-                Text(stringResource(if (problem == FetchProblem.FULL) R.string.tafsir_full else R.string.tafsir_offline), color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = { tries++ }) { Text(stringResource(R.string.rafiq_retry)) }
-            }
             part == null -> Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
             part.text.isEmpty() -> Text(stringResource(R.string.tafsir_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Under every verse the same long text would stand again and again.

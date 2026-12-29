@@ -11,7 +11,6 @@ import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -22,23 +21,20 @@ class TafsirTest {
     @get:Rule
     val temp = TemporaryFolder()
 
-    /** As QuranEnc.com answers for one surah. */
-    private fun surah(vararg texts: Pair<Int, String>) = texts.joinToString(",", """{"result":[""", "]}") { (ayah, text) ->
-        """{"id":"$ayah","sura":"1","aya":"$ayah","arabic_text":"","translation":"$text","footnotes":null}"""
-    }
-
     @Test
     fun versesExplainedTogetherShareOneText() {
-        val read = Tafsir.parse(surah(3 to "ب", 1 to "الف", 2 to "الف", 4 to " "), 4)
-        assertEquals(listOf(Explained(1, 2, "الف"), Explained(3, 3, "ب")), read)
+        val lines = sequenceOf("#1.0|QuranEnc.com", "1|1|الف", "1|2|الف", "1|3|ب", "11|1|ج", "11|2|الف")
+        assertEquals(listOf(Explained(1, 2, "الف"), Explained(3, 3, "ب")), Tafsir.read(lines, 1))
+        assertEquals(listOf(Explained(1, 1, "ج"), Explained(2, 2, "الف")), Tafsir.read(lines, 11))
+        assertTrue(Tafsir.read(lines, 114).isEmpty())
     }
 
     @Test
-    fun anythingElseIsRefused() {
-        assertNull(Tafsir.parse("<html>busy</html>", 7))
-        assertNull(Tafsir.parse("""{"result":[]}""", 7))
-        // The text of a longer surah.
-        assertNull(Tafsir.parse(surah(1 to "الف", 8 to "ب"), 7))
+    fun everySurahIsExplainedToItsEnd() {
+        for (text in TafsirText.entries) for ((surah, verses) in listOf(1 to 7, 2 to 286, 114 to 6)) {
+            val read = File("src/main/assets/" + QuranTexts.pathOf(text.id)).bufferedReader().useLines { Tafsir.read(it, surah) }
+            assertEquals((1..verses).toList(), read.flatMap { it.first..it.last })
+        }
     }
 
     @Test
@@ -62,10 +58,10 @@ class TafsirTest {
 
     @Test
     fun whatComesPressedIsKeptReadable() = runBlocking {
-        val text = surah(1 to "الف".repeat(500))
+        val text = "الف".repeat(500)
         val pressed = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).bufferedWriter().use { it.write(text) } }.toByteArray()
         val target = File(temp.root, "1.json")
-        Fetcher { answer(pressed) }.fetch("", target, check = { Tafsir.parse(it.readText(), 7) != null }, packed = true)
+        Fetcher { answer(pressed) }.fetch("", target, check = { it.readText() == text }, packed = true)
         assertEquals(text, target.readText())
         val broken = File(temp.root, "2.json")
         try {

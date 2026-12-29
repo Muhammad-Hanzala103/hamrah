@@ -88,8 +88,6 @@ data class Playback(
     /** Where it was when it last started, stopped or was moved; the running place is [QuranPlayer.position]. */
     val positionMillis: Int = 0,
     val lengthMillis: Int = 0,
-    /** The tafsir could not be fetched, so the reading goes on without it. */
-    val withoutTafsir: Boolean = false,
 )
 
 /**
@@ -104,7 +102,7 @@ class QuranPlayer(
     private val downloads: Downloads,
     private val translationOf: suspend (AyahRef) -> Spoken?,
     /** Null when it is not on the phone and cannot be fetched now. */
-    private val tafsirOf: suspend (AyahRef) -> Explained?,
+    private val tafsirOf: suspend (AyahRef) -> Explained,
 ) {
     private val store = context.getSharedPreferences("quran_audio$suffix", Context.MODE_PRIVATE)
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -395,7 +393,7 @@ class QuranPlayer(
         speaker.stop()
         val track = tracks[index]
         interrupted = false
-        place(Playback(track, whole, playing = true, loading = true, positionMillis = from, withoutTafsir = current.value?.withoutTafsir == true && whole))
+        place(Playback(track, whole, playing = true, loading = true, positionMillis = from))
         listenForPlugs(true)
         QuranService.start(context)
         save()
@@ -449,13 +447,10 @@ class QuranPlayer(
         val mine = turn
         ticker = scope.launch(Dispatchers.Main) {
             val part = tafsirOf(AyahRef(track.surah, track.ayah))
-            current.value = current.value?.copy(loading = false, withoutTafsir = part == null)
-            val text = part?.text.orEmpty()
+            current.value = current.value?.copy(loading = false)
             when {
-                // Nothing else was to be heard, so there is nothing to go on with.
-                part == null && tracks.none { !it.isTafsir } -> fail()
-                text.isEmpty() || (whole && track.ayah != part?.last) -> finished(whole)
-                else -> speaker.readBetween("${track.surah}:${track.ayah}", Tafsir.paragraphs(text).map { Spoken(it, Voice.ARABIC) }, from) { if (mine == turn) finished(whole) }
+                part.text.isEmpty() || (whole && track.ayah != part.last) -> finished(whole)
+                else -> speaker.readBetween("${track.surah}:${track.ayah}", Tafsir.paragraphs(part.text).map { Spoken(it, Voice.ARABIC) }, from) { if (mine == turn) finished(whole) }
             }
         }
     }

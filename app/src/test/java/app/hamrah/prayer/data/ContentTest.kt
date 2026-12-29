@@ -5,14 +5,20 @@ package app.hamrah.prayer.data
 
 import app.hamrah.prayer.core.time.IslamicDay
 import java.io.File
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /** Checks the real texts and the search over them. */
 class ContentTest {
+    /** Deletes the prepared books afterwards: 60 MB for every run. */
+    @get:Rule
+    val folder = TemporaryFolder()
     private val library = Library({ File("src/main/assets/$it").inputStream() })
 
     @Test
@@ -110,9 +116,9 @@ class ContentTest {
     }
 
     @Test
-    fun `quran and hadith are searched in full`() = runTest {
+    fun `quran and hadith are searched in full`() = runTest(timeout = 4.minutes) { // Prepares every book first.
         assertTrue(library.searchQuran("صبر").isNotEmpty())
-        assertTrue(HadithStore({ File("src/main/assets/$it").inputStream() }, kotlin.io.path.createTempDirectory("words").toFile().apply { deleteOnExit() }).run { search("miswak").toList().last().isNotEmpty() || search("siwak").toList().last().isNotEmpty() })
+        assertTrue(HadithStore({ File("src/main/assets/$it").inputStream() }, folder.newFolder()).run { search("miswak").toList().last().isNotEmpty() || search("siwak").toList().last().isNotEmpty() })
     }
 
     @Test

@@ -97,6 +97,11 @@ fun WelcomeScreen(settings: Settings) {
         Art(R.drawable.art_logo, 150.dp)
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium)
         Text(stringResource(R.string.welcome_line), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (sync.configured) HamrahCard {
+            Text(stringResource(R.string.welcome_again), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.welcome_again_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick = { begin(true) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.welcome_again_do)) }
+        }
         HamrahCard {
             Text(stringResource(R.string.welcome_about), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.welcome_about_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

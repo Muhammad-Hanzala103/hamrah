@@ -12,7 +12,6 @@ import app.hamrah.prayer.data.QuranTexts
 import app.hamrah.prayer.reminder.GiftReminders
 import app.hamrah.prayer.ui.Pictures
 import androidx.core.content.res.ResourcesCompat
-import app.hamrah.prayer.data.FetchException
 import app.hamrah.prayer.data.Explained
 import android.app.Application
 import android.content.Context
@@ -66,7 +65,9 @@ import app.hamrah.prayer.secure.KeystoreFingerKey
 import app.hamrah.prayer.secure.KeystoreKey
 import app.hamrah.prayer.secure.PrivateVault
 import app.hamrah.prayer.share.DoctorReport
+import app.hamrah.prayer.sync.Choices
 import app.hamrah.prayer.sync.FamilyView
+import app.hamrah.prayer.sync.OwnDrive
 import app.hamrah.prayer.sync.Projection
 import app.hamrah.prayer.sync.ReceivedParts
 import app.hamrah.prayer.sync.ShareCategory
@@ -148,13 +149,7 @@ class AppContainer(private val context: Context) {
     val recitation: QuranPlayer = QuranPlayer(
         context, suffix, scope, speaker, downloads,
         translationOf = { ref -> library.surah(ref.surah).firstOrNull { it.number == ref.ayah }?.takeIf { it.translation.isNotEmpty() }?.saidTranslation(context.resources.configuration.textLanguage()) },
-        tafsirOf = { ref ->
-            try {
-                tafsir.surah(ref.surah, library.surah(ref.surah).size).firstOrNull { ref.ayah in it.first..it.last } ?: Explained(ref.ayah, ref.ayah, "")
-            } catch (_: FetchException) {
-                null
-            }
-        },
+        tafsirOf = { ref -> tafsir.surah(ref.surah).firstOrNull { ref.ayah in it.first..it.last } ?: Explained(ref.ayah, ref.ayah, "") },
     )
     val assistant by lazy { AssistantStore(context, suffix, KeystoreKey("hamrah_assistant$suffix")) }
     val feedback by lazy { FeedbackStore(File(context.filesDir, "feedback/own$suffix"), clock) }
@@ -237,6 +232,11 @@ class AppContainer(private val context: Context) {
     val sync: SyncManager = SyncManager(
         context, database, settings, modules, active, ::supabaseOf,
         AccountKeyStore(File(context.filesDir, "account$suffix"), KeystoreKey("hamrah_account$suffix")), people, projects, clock, cards,
+        choices = object : Choices {
+            override suspend fun read() = backup.choices()
+            override suspend fun take(text: String) = backup.takeChoices(text).also { active.setName(settingsNow().profile.nickname) }
+        },
+        drive = OwnDrive(),
         onSwitch = ::switchTo,
         onSignOut = {
             lockAll()

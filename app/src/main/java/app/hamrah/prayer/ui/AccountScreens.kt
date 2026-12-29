@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 
 internal fun signInMessage(result: SignInResult?): Int? = when (result) {
     null, SignInResult.DONE, SignInResult.SWITCHED -> null
+    SignInResult.RESTORED -> R.string.records_back
     SignInResult.FAILED -> R.string.sign_in_failed
     SignInResult.OFFLINE -> R.string.sync_offline
     SignInResult.NO_BROWSER -> R.string.no_browser
@@ -59,7 +60,7 @@ internal fun SignInButtons() {
     var message by remember { mutableStateOf<Int?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GoldButton(stringResource(R.string.sign_in_google), { message = signInMessage(sync.openSignIn()) }, Modifier.fillMaxWidth())
-        Text(stringResource(R.string.sign_in_browser), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.sign_in_browser) + "\n" + stringResource(R.string.sign_in_drive), style = MaterialTheme.typography.bodySmall)
         if (BuildConfig.SIGN_IN_BY_EMAIL) {
             var email by rememberSaveable { mutableStateOf("") }
             var code by rememberSaveable { mutableStateOf("") }
@@ -128,7 +129,7 @@ fun AccountPage(owner: Person, settings: Settings, onOpen: (Page, String?) -> Un
     }
 }
 
-/** The key to everything on the server. It exists on the phones of its owner and on paper, and nowhere else. */
+/** The key to everything on the server. It exists on the phones of its owner, in their own Drive if they allow it, and on paper. */
 @Composable
 private fun RecoveryCard() {
     val context = LocalContext.current
@@ -136,10 +137,13 @@ private fun RecoveryCard() {
     val state by sync.state.collectAsStateWithLifecycle()
     var shown by remember { mutableStateOf<String?>(null) }
     var asking by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<Int?>(null) }
     val code = sync.recoveryCode ?: return
     InfoCard(R.string.recovery_title, R.drawable.art_key) {
-        Text(stringResource(R.string.recovery_note), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(if (state.inDrive) R.string.recovery_in_drive else R.string.recovery_note), style = MaterialTheme.typography.bodySmall)
         if (state.codeUnsaved) Text(stringResource(R.string.recovery_unsaved), color = MaterialTheme.colorScheme.error)
+        if (!state.inDrive) OutlinedButton({ message = signInMessage(sync.openSignIn()) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.drive_keep)) }
+        message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         val text = shown
         if (text == null) {
             Button(onClick = { asking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.recovery_show)) }
@@ -160,7 +164,7 @@ private fun RecoveryCard() {
     }
 }
 
-/** On a new phone, right after signing in: the records are there, but only the code opens them. */
+/** On a new phone, when the key was not in the Drive of the owner: the records are there, but only the code opens them. */
 @Composable
 internal fun CodeCard() {
     val container = LocalContext.current.container
@@ -171,6 +175,7 @@ internal fun CodeCard() {
     var anew by remember { mutableStateOf(false) }
     Text(stringResource(R.string.code_needed), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.code_needed_note), style = MaterialTheme.typography.bodySmall)
+    OutlinedButton({ message = signInMessage(sync.openSignIn()) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.drive_look)) }
     OutlinedTextField(
         typed, { typed = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.recovery_title)) }, singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),

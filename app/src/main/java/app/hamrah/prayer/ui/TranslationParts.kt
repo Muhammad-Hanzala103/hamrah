@@ -98,7 +98,7 @@ internal fun ReadingTextsCard() {
     val state by container.quranTexts.state.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     InfoCard(R.string.texts_title, R.drawable.art_quran) {
-        Text(state.translation?.let { it.localTitle() + "\n" + ltr(it.holder) } ?: stringResource(R.string.texts_note))
+        Text(state.translation?.let { it.localTitle() + "\n" + ltr(it.holder) } ?: stringResource(R.string.texts_none))
         TextButton({ open = true }) { Text(stringResource(if (state.translation == null) R.string.texts_choose else R.string.texts_change)) }
     }
     if (open) ReadingTextsDialog { open = false }
@@ -162,6 +162,7 @@ private fun Choice(chosen: Boolean, enabled: Boolean, title: String, text: Readi
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall)
             if (text != null) {
                 Text(ltr(listOf(text.holder, version).filter(String::isNotEmpty).joinToString(" · ")), style = MaterialTheme.typography.bodySmall)
+                if (!text.isInApp) Text(stringResource(R.string.texts_fetched), style = MaterialTheme.typography.bodySmall)
                 TextButton({ context.tryStart(Intent(Intent.ACTION_VIEW, text.link.toUri())) }) {
                     Text(
                         stringResource(
